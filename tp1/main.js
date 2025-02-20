@@ -6,7 +6,7 @@ import { MyInterface } from './MyInterface.js';
 function main()
 {
     var app = new CGFapplication(document.body);
-    var myScene = new MyScene();
+    var myScene = new MyScene(); //onde as coisas são criadas - a tela basicamente
     var myInterface = new MyInterface();
 
     app.init();
