@@ -26,6 +26,15 @@ export class MyInterface extends CGFinterface {
         //Checkbox element for triangle
         this.gui.add(this.scene, 'displayTriangle').name('Display Triangle');
 
+        //Checkbox element for parallelogram
+        this.gui.add(this.scene, 'displayParallelogram').name('Display Parallelo');
+
+        //Checkbox element for TS
+        this.gui.add(this.scene, 'displayTS').name('Display TS');
+
+        //Checkbox element for TB
+        this.gui.add(this.scene, 'displayTB').name('Display TB');
+
         //Slider element in GUI
         this.gui.add(this.scene, 'scaleFactor', 0.1, 5).name('Scale Factor');
 
