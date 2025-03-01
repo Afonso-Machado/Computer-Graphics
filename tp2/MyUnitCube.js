@@ -1,7 +1,7 @@
 import {CGFobject} from '../lib/CGF.js';
 
 /**
- * MyTangram
+ * MyUnitCube
  * @constructor
  * @param scene - Reference to MyScene object
  */
