@@ -1,5 +1,6 @@
 import { CGFscene, CGFcamera, CGFaxis } from "../lib/CGF.js";
 import { MyTangram } from "./MyTangram.js";
+import { MyUnitCube } from "./MyUnitCube.js";
 
 /**
  * MyScene
@@ -26,6 +27,7 @@ export class MyScene extends CGFscene {
     //Initialize scene objects
     this.axis = new CGFaxis(this);
     this.tangram = new MyTangram(this);
+    this.unitCube = new MyUnitCube(this);
 
     //Objects connected to MyInterface
     this.displayAxis = true;
@@ -92,8 +94,16 @@ export class MyScene extends CGFscene {
     this.multMatrix(sca);
     
     // ---- BEGIN Primitive drawing section
+    // Transformations applied to cube and tangram
+    this.translate(5,0,5)
+    this.rotate(-90*(Math.PI/180), 1, 0, 0)
 
     if(this.displayTangram)this.tangram.display();
+    
+    // Unit Cube transformations
+    this.scale(10,10,1);
+    this.translate(0,0,-0.5)
+    this.unitCube.display();
 
     // ---- END Primitive drawing section
   }
