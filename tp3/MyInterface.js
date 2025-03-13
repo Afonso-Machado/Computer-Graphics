@@ -17,7 +17,7 @@ export class MyInterface extends CGFinterface {
         // https://github.com/dataarts/dat.gui/blob/master/API.md
         this.gui = new dat.GUI();
 
-        this.gui.add(this.scene, 'AmbientFactor',0,1.0).name('AmbLightIntensity');
+        this.gui.add//tudo o que é desenhado tem de extender de CGFobject(this.scene, 'AmbientFactor',0,1.0).name('AmbLightIntensity');
 
         this.gui.add(this.scene, 'displayAxis').name("Display axis");
         this.gui.add(this.scene, 'displayNormals').name("Display normals");
