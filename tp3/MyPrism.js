@@ -28,10 +28,10 @@ export class MyPrism extends CGFobject {
                 var firstcos = Math.cos(ang);
                 var secondcos = Math.cos(ang+alphaAng);
                 
-                this.vertices.push(firstcos, firstsen, 0+j); //front face
-                this.vertices.push(secondcos, secondsen, 0+j); //front face 
-                this.vertices.push(firstcos, firstsen, 1+j);
-                this.vertices.push(secondcos, secondsen, 1+j);
+                this.vertices.push(firstcos, firstsen, 0+j*(1/this.stacks)); //front face
+                this.vertices.push(secondcos, secondsen, 0+j*(1/this.stacks)); //front face 
+                this.vertices.push(firstcos, firstsen, (1/this.stacks)+j*(1/this.stacks));
+                this.vertices.push(secondcos, secondsen, (1/this.stacks)+j*(1/this.stacks));
                 
                 var normal= [
                     Math.cos(ang + alphaAng/2),
