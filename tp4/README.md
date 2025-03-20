@@ -4,4 +4,4 @@
 
 ## TP 4 Notes
 
-![Screenshot 1](screenshots/GC-t01g01-tp4-1.png)
+![Screenshot 1](screenshots/CG-t01g01-tp4-1.png)
