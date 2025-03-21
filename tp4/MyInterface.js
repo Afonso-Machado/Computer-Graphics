@@ -25,6 +25,9 @@ export class MyInterface extends CGFinterface {
         //Checkbox element for MyQuad
         this.gui.add(this.scene, 'displayMyQuad').name('Display Quad');
 
+        //Checkbox element for Tangram
+        this.gui.add(this.scene, 'displayTangram').name('Display Tangram');
+
         //Dropdown for textures
         this.gui.add(this.scene, 'selectedTexture', this.scene.textureIds).name('Selected Texture').onChange(this.scene.updateAppliedTexture.bind(this.scene));
         //Dropdown for wrapping (S)
