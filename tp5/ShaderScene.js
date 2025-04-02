@@ -30,7 +30,7 @@ export class ShaderScene extends CGFscene {
 		this.selectedExampleShader = 12;
 		this.showShaderCode = false;
 
-		this.scaleFactor = 16.0;
+		this.scaleFactor = 1.0;
 	}
 
 	init(application) {

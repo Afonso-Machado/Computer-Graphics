@@ -16,9 +16,7 @@ void main() {
 	color.r = color.r - (1.0 - filter.r)*0.15;
 	color.g = color.g - (1.0 - filter.g)*0.15;
 	color.b = color.b - (1.0 - filter.b)*0.15;
-
-
-
 	
 	gl_FragColor = color;
+	
 }
