@@ -33,8 +33,7 @@ export class MyScene extends CGFscene {
     this.plane = new MyPlane(this, 64);
     this.sphere = new MySphere(this);
 
-    this.displayNormal = false;
-    this.displayWireframe = false;
+    this.displayNormal = true;
   }
 
   initLights() {
@@ -100,17 +99,6 @@ export class MyScene extends CGFscene {
     this.setDefaultAppearance();
     
     //this.plane.display();
-
-    if (this.displayNormal)
-      this.sphere.enableNormalViz();
-    else
-      this.sphere.disableNormalViz();
-
-    if (this.displayWireframe)
-      this.sphere.setLineMode();
-    else 
-      this.sphere.setFillMode();
-    
     
     this.sphere.display();
     

@@ -17,10 +17,6 @@ export class MyInterface extends CGFinterface {
         // https://github.com/dataarts/dat.gui/blob/master/API.md
         this.gui = new dat.GUI();
 
-        // Checkbox for normals
-        this.gui.add(this.scene, 'displayNormal').name("Display normals");
-        this.gui.add(this.scene, 'displayWireframe').name("Display Wireframe");
-
         this.initKeys();
 
         return true;
