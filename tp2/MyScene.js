@@ -1,6 +1,7 @@
 import { CGFscene, CGFcamera, CGFaxis } from "../lib/CGF.js";
 import { MyTangram } from "./MyTangram.js";
 import { MyUnitCubeQuad } from "./MyUnitCubeQuad.js";
+import { MySphere } from "./MySphere.js";
 
 /**
  * MyScene
@@ -28,6 +29,7 @@ export class MyScene extends CGFscene {
     this.axis = new CGFaxis(this);
     this.tangram = new MyTangram(this);
     this.MyUnitCubeQuad = new MyUnitCubeQuad(this);
+    this.sphere = new MySphere(this, 10, 10);
     
 
     //Objects connected to MyInterface
@@ -72,6 +74,8 @@ export class MyScene extends CGFscene {
     if (this.displayAxis) this.axis.display();
 
     this.setDefaultAppearance(); //tudo o que for desenhado a seguir vai ter esta aparencia
+    
+    this.sphere.display();
 
     var sca = [
       this.scaleFactor,

@@ -21,7 +21,7 @@ void main() {
     
     vec2 texMovement = vec2(1.0, 1.0) * timeFactor * 0.01;
     
-    vTextureCoord = fract(aTextureCoord + texMovement);
+    vTextureCoord = aTextureCoord + texMovement;
 
 	float offset= texture2D(uSampler3, vTextureCoord).r;
 
@@ -29,7 +29,7 @@ void main() {
 
     newVertexPosition.z +=  (1.0 - offset)*0.1;
 
-  
-	gl_Position = uPMatrix * uMVMatrix * vec4(newVertexPosition + offset2, 1.0);
+    
+	gl_Position = uPMatrix * uMVMatrix * vec4(newVertexPosition, 1.0);
 }
 
