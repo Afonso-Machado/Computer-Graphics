@@ -4,10 +4,11 @@ import {CGFobject, CGFappearance} from '../lib/CGF.js';
 * @constructor
 */ 
 export class MySphere extends CGFobject {
-    constructor(scene, slices = 50, stacks = 50) {
+    constructor(scene, slices = 50, stacks = 50, inverted = false) {
         super(scene);
         this.slices = slices; // Number of slices (longitude divisions)
         this.stacks = stacks; // Number of stacks (latitude divisions)
+        this.inverted = inverted; // Inverted normals
         this.initBuffers();
         this.initTexture();
     }
@@ -25,17 +26,20 @@ export class MySphere extends CGFobject {
         var sliceAng = 0;
         const StackAngInc = (Math.PI/2) / this.stacks;
         var stackAng = -(Math.PI/2) + StackAngInc;
+        
+        const normalFactor= this.inverted ? -1 : 1;
 
         // Add South Pole vertice
         this.vertices.push(0, -1, 0); 
-        this.normals.push(0, -1, 0);
+        this.normals.push(normalFactor * 0, normalFactor * -1, normalFactor * 0);
         this.texCoords.push(0.5, 1);
         for (var i = 1; i <= this.slices; i++){
-            // Last point in the current stack needs special treatment
-            if (i == this.slices)
-                this.indices.push(0, 1, i);
-            else
+            // Indices are inverted if needed
+            if (this.inverted) {
+                this.indices.push(0, i, i + 1);
+            } else {
                 this.indices.push(0, i + 1, i);
+            }
         }
 
         // Add middle stacks
@@ -57,7 +61,7 @@ export class MySphere extends CGFobject {
                 this.vertices.push(sliceSen * stackCos, stackSen, sliceCos * stackCos);
 
                 // Normals point outwards
-                this.normals.push(sliceSen * stackCos, stackSen, sliceCos * stackCos);
+                this.normals.push(normalFactor * sliceSen * stackCos, normalFactor * stackSen, normalFactor * sliceCos * stackCos);
                 
                 // Texture coordinates
                 const u = i / this.slices;
@@ -67,22 +71,37 @@ export class MySphere extends CGFobject {
                 if (j > (this.stacks - 1)) {
                     const current_vertex_index = 1 + j * (this.slices+1) + i;
                     const previous_stack_index = 1 + (j - 1) * (this.slices+1) + i;
-                    this.indices.push(current_vertex_index, previous_stack_index, previous_stack_index + 1);
-                    this.indices.push(current_vertex_index, previous_stack_index + 1, current_vertex_index + 1);
+
+                    // Invert indices if needed
+                    if (this.inverted) {
+                        this.indices.push(current_vertex_index, previous_stack_index + 1, previous_stack_index);
+                        this.indices.push(current_vertex_index, current_vertex_index + 1, previous_stack_index + 1);
+                    } else {
+                        this.indices.push(current_vertex_index, previous_stack_index, previous_stack_index + 1);
+                        this.indices.push(current_vertex_index, previous_stack_index + 1, current_vertex_index + 1);
+                    }
                 }
                 // Add indices for lower half
                 else if (j < (this.stacks - 1)) {
                     const current_vertex_index = 1 + j * (this.slices+1) + i;
                     const next_stack_index = 1 + (j + 1) * (this.slices+1) + i;
-                    this.indices.push(current_vertex_index, next_stack_index + 1, next_stack_index);
-                    this.indices.push(current_vertex_index, current_vertex_index + 1, next_stack_index + 1);
+                    
+                    
+                    if (this.inverted) {
+                        this.indices.push(current_vertex_index, next_stack_index, next_stack_index + 1);
+                        this.indices.push(current_vertex_index, next_stack_index + 1, current_vertex_index + 1);
+                    }
+                    else {
+                        this.indices.push(current_vertex_index, next_stack_index + 1, next_stack_index);
+                        this.indices.push(current_vertex_index, current_vertex_index + 1, next_stack_index + 1);
+                    }
                 }
                 sliceAng += SliceAngInc;
             }
 
             // Add duplicate vertex
             this.vertices.push(0, stackSen, stackCos);
-            this.normals.push(0, stackSen, stackCos);
+            this.normals.push(0, normalFactor * stackSen, normalFactor * stackCos);
             this.texCoords.push(1.0, v);
             
             stackAng += StackAngInc;
@@ -90,12 +109,19 @@ export class MySphere extends CGFobject {
 
         // Add North Pole vertice
         this.vertices.push(0, 1, 0);
-        this.normals.push(0, 1, 0);
+        this.normals.push(0, normalFactor * 1, 0);
         this.texCoords.push(0.5, 0);
         const top_vertex_index = 1 + (2 * this.stacks - 1) * (this.slices + 1);
         for (var i = 0; i < this.slices; i++){
             const last_stack_index = 1 + (2 * this.stacks - 2) * (this.slices + 1) + i;
-            this.indices.push(top_vertex_index, last_stack_index, last_stack_index + 1);
+
+            // Invert indices if needed
+            if (this.inverted) {
+                this.indices.push(top_vertex_index, last_stack_index + 1, last_stack_index);
+            } else {
+                this.indices.push(top_vertex_index, last_stack_index, last_stack_index + 1);
+            }
+            
         }
 
         this.primitiveType = this.scene.gl.TRIANGLES;
