@@ -1,14 +1,15 @@
-import {CGFobject} from '../lib/CGF.js';
+import {CGFobject, CGFappearance} from '../lib/CGF.js';
 /**
 * MyShpere
 * @constructor
-*/
+*/ 
 export class MySphere extends CGFobject {
     constructor(scene, slices = 50, stacks = 50) {
         super(scene);
         this.slices = slices; // Number of slices (longitude divisions)
         this.stacks = stacks; // Number of stacks (latitude divisions)
         this.initBuffers();
+        this.initTexture();
     }
 
     initBuffers() {
@@ -25,9 +26,10 @@ export class MySphere extends CGFobject {
         const StackAngInc = (Math.PI/2) / this.stacks;
         var stackAng = -(Math.PI/2) + StackAngInc;
 
-        // Add bottom vertice
-        this.vertices.push(0, -1, 0);
+        // Add South Pole vertice
+        this.vertices.push(0, -1, 0); 
         this.normals.push(0, -1, 0);
+        this.texCoords.push(0.5, 1);
         for (var i = 1; i <= this.slices; i++){
             // Last point in the current stack needs special treatment
             if (i == this.slices)
@@ -42,6 +44,10 @@ export class MySphere extends CGFobject {
             const stackSen = Math.sin(stackAng);
             const stackCos = Math.cos(stackAng);
 
+            const v = 1 - j / (2 * this.stacks);
+
+            sliceAng = 0;
+
             for (var i = 0; i < this.slices; i++){
                 // Calculate the angle for the current slice
                 const sliceSen = Math.sin(sliceAng);
@@ -52,56 +58,63 @@ export class MySphere extends CGFobject {
 
                 // Normals point outwards
                 this.normals.push(sliceSen * stackCos, stackSen, sliceCos * stackCos);
+                
+                // Texture coordinates
+                const u = i / this.slices;
+                this.texCoords.push(u, v);
 
                 // Add indices for upper half
                 if (j > (this.stacks - 1)) {
-                    const current_vertex_index = 1 + j * this.slices + i;
-                    const previous_stack_index = 1 + (j - 1) * this.slices + i;
-                    // Last point in the current stack needs special treatment
-                    if (current_vertex_index >= (j+1) * this.slices) {
-                        this.indices.push(current_vertex_index, previous_stack_index, 1 + (j - 1) * this.slices);
-                        this.indices.push(current_vertex_index, 1 + (j - 1) * this.slices,  previous_stack_index + 1);
-                    } else {
-                        this.indices.push(current_vertex_index, previous_stack_index, previous_stack_index + 1);
-                        this.indices.push(current_vertex_index, previous_stack_index + 1, current_vertex_index + 1);
-                    }
-                } 
+                    const current_vertex_index = 1 + j * (this.slices+1) + i;
+                    const previous_stack_index = 1 + (j - 1) * (this.slices+1) + i;
+                    this.indices.push(current_vertex_index, previous_stack_index, previous_stack_index + 1);
+                    this.indices.push(current_vertex_index, previous_stack_index + 1, current_vertex_index + 1);
+                }
                 // Add indices for lower half
                 else if (j < (this.stacks - 1)) {
-                    const current_vertex_index = 1 + j * this.slices + i;
-                    const next_stack_index = 1 + (j + 1) * this.slices + i;
-                    // Last point in the current stack needs special treatment
-                    if (current_vertex_index >= (j+1) * this.slices) {
-                        this.indices.push(current_vertex_index, 1 + (j + 1) * this.slices, next_stack_index);
-                        this.indices.push(current_vertex_index, 1 + j * this.slices, 1 + (j + 1) * this.slices);
-                    } else {
-                        this.indices.push(current_vertex_index, next_stack_index + 1, next_stack_index);
-                        this.indices.push(current_vertex_index, current_vertex_index + 1, next_stack_index + 1);
-                    }
+                    const current_vertex_index = 1 + j * (this.slices+1) + i;
+                    const next_stack_index = 1 + (j + 1) * (this.slices+1) + i;
+                    this.indices.push(current_vertex_index, next_stack_index + 1, next_stack_index);
+                    this.indices.push(current_vertex_index, current_vertex_index + 1, next_stack_index + 1);
                 }
                 sliceAng += SliceAngInc;
             }
+
+            // Add duplicate vertex
+            this.vertices.push(0, stackSen, stackCos);
+            this.normals.push(0, stackSen, stackCos);
+            this.texCoords.push(1.0, v);
+            
             stackAng += StackAngInc;
         }
 
-        // Add top vertice
+        // Add North Pole vertice
         this.vertices.push(0, 1, 0);
         this.normals.push(0, 1, 0);
-        const top_vertex_index = 1 + (2 * this.stacks - 1) * this.slices;
+        this.texCoords.push(0.5, 0);
+        const top_vertex_index = 1 + (2 * this.stacks - 1) * (this.slices + 1);
         for (var i = 0; i < this.slices; i++){
-            const last_stack_index = 1 + (2 * this.stacks - 2) * this.slices + i;
-            // Last point in the current stack needs special treatment
-            if (i == this.slices - 1)
-                this.indices.push(top_vertex_index, last_stack_index, 1 + (2 * this.stacks - 2) * this.slices);
-            else
-                this.indices.push(top_vertex_index, last_stack_index, last_stack_index + 1);
+            const last_stack_index = 1 + (2 * this.stacks - 2) * (this.slices + 1) + i;
+            this.indices.push(top_vertex_index, last_stack_index, last_stack_index + 1);
         }
 
         this.primitiveType = this.scene.gl.TRIANGLES;
         this.initGLBuffers();
     }
 
+    initTexture() {
+        // Create earth material
+        this.scene.grassMaterial = new CGFappearance(this.scene);
+        this.scene.grassMaterial.setAmbient(0.1, 0.1, 0.1, 1);
+        this.scene.grassMaterial.setDiffuse(0.9, 0.9, 0.9, 1);
+        this.scene.grassMaterial.loadTexture('textures/earth.jpg');
+        this.scene.grassMaterial.setTextureWrap('REPEAT', 'REPEAT');
+    }
+
     display() {
+        // Apply material
+		this.scene.grassMaterial.apply();
+
         // Apply matrix transformations
         this.scene.pushMatrix();
 
