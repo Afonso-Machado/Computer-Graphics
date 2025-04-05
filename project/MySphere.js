@@ -10,7 +10,6 @@ export class MySphere extends CGFobject {
         this.stacks = stacks; // Number of stacks (latitude divisions)
         this.inverted = inverted; // Inverted normals
         this.initBuffers();
-        this.initTexture();
     }
 
     initBuffers() {
@@ -126,29 +125,6 @@ export class MySphere extends CGFobject {
 
         this.primitiveType = this.scene.gl.TRIANGLES;
         this.initGLBuffers();
-    }
-
-    initTexture() {
-        // Create earth material
-        this.scene.grassMaterial = new CGFappearance(this.scene);
-        this.scene.grassMaterial.setAmbient(0.1, 0.1, 0.1, 1);
-        this.scene.grassMaterial.setDiffuse(0.9, 0.9, 0.9, 1);
-        this.scene.grassMaterial.loadTexture('textures/earth.jpg');
-        this.scene.grassMaterial.setTextureWrap('REPEAT', 'REPEAT');
-    }
-
-    display() {
-        // Apply material
-		this.scene.grassMaterial.apply();
-
-        // Apply matrix transformations
-        this.scene.pushMatrix();
-
-        this.scene.scale(40,40,40);
-        // Use default display
-        super.display();
-
-        this.scene.popMatrix();
     }
 }
 

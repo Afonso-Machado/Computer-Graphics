@@ -1,6 +1,8 @@
 import { CGFscene, CGFcamera, CGFaxis, CGFtexture, CGFappearance } from "../lib/CGF.js";
 import { MyPlane } from "./MyPlane.js";
-import { MySphere } from "./MySphere.js";
+import { MyPanorama } from "./MyPanorama.js";
+
+
 /**
  * MyScene
  * @constructor
@@ -28,10 +30,13 @@ export class MyScene extends CGFscene {
 
     this.setUpdatePeriod(50);
 
+    // Textures
+    this.panoramaTexture = new CGFtexture(this, "textures/panorama.jpg");
+
     //Initialize scene objects
     this.axis = new CGFaxis(this, 20, 1);
     this.plane = new MyPlane(this, 64);
-    this.sphere = new MySphere(this);
+    this.panorama = new MyPanorama(this, this.panoramaTexture);
 
     this.displayNormal = true;
   }
@@ -45,7 +50,7 @@ export class MyScene extends CGFscene {
 
   initCameras() {
     this.camera = new CGFcamera(
-      0.4,
+      0.8,
       0.1,
       1000,
       vec3.fromValues(200, 200, 200),
@@ -99,8 +104,7 @@ export class MyScene extends CGFscene {
     this.setDefaultAppearance();
     
     //this.plane.display();
-    
-    this.sphere.display();
+    this.panorama.display();
     
   }
 }
