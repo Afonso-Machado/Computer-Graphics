@@ -1,6 +1,7 @@
 import { CGFscene, CGFcamera, CGFaxis, CGFtexture, CGFappearance } from "../lib/CGF.js";
 import { MyPlane } from "./MyPlane.js";
 import { MyPanorama } from "./MyPanorama.js";
+import { MyBuilding } from "./MyBuilding.js";
 
 
 /**
@@ -37,6 +38,7 @@ export class MyScene extends CGFscene {
     this.axis = new CGFaxis(this, 20, 1);
     this.plane = new MyPlane(this, 64);
     this.panorama = new MyPanorama(this, this.panoramaTexture);
+    this.building = new MyBuilding(this, 30, 4, 2, "dummy", [0.8,0,0,0]);
 
     this.displayNormal = true;
   }
@@ -105,6 +107,6 @@ export class MyScene extends CGFscene {
     
     this.plane.display();
     this.panorama.display();
-    
+    this.building.display();
   }
 }
