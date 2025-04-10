@@ -53,7 +53,7 @@ export class MyScene extends CGFscene {
       0.8,
       0.1,
       1000,
-      vec3.fromValues(200, 200, 200),
+      vec3.fromValues(50, 50, 50),
       vec3.fromValues(0, 0, 0)
     );
   }
@@ -103,7 +103,7 @@ export class MyScene extends CGFscene {
 
     this.setDefaultAppearance();
     
-    //this.plane.display();
+    this.plane.display();
     this.panorama.display();
     
   }

@@ -26,7 +26,7 @@ export class MyPanorama extends CGFobject {
             this.scene.camera.position[2]
         );
         
-        this.scene.scale(200, 200, 200);
+        this.scene.scale(250, 250, 250);
         this.panoramaMaterial.apply();
         this.sphere.display();
         
