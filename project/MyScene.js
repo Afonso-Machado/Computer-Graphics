@@ -1,9 +1,8 @@
-import { CGFscene, CGFcamera, CGFaxis, CGFtexture, CGFappearance } from "../lib/CGF.js";
-import { MyPlane } from "./MyPlane.js";
-import { MyPanorama } from "./MyPanorama.js";
-import { MyBuilding } from "./MyBuilding.js";
-import { MyWindow } from "./MyWindow.js";
-
+import {CGFscene, CGFcamera, CGFaxis, CGFtexture} from "../lib/CGF.js";
+import {MyPlane} from "./MyPlane.js";
+import {MyPanorama} from "./MyPanorama.js";
+import {MyBuilding} from "./MyBuilding.js";
+import {MyForest} from "./MyForest.js";
 
 /**
  * MyScene
@@ -40,7 +39,9 @@ export class MyScene extends CGFscene {
     this.plane = new MyPlane(this, 64);
     this.panorama = new MyPanorama(this, this.panoramaTexture);
     // Building parameters: total width, nFloors, nWindows, windowText, color
-    this.building = new MyBuilding(this, 30, 4, 2, "textures/window.jpg", [0.8,0,0,0]);
+    this.building = new MyBuilding(this, 60, 4, 2, "textures/window.jpg", [0.8,0,0,0]);
+    // Forest parameters: n_linhas, n_col
+    this.forest = new MyForest(this, 2, 5);
 
     this.displayNormal = true;
   }
@@ -111,7 +112,20 @@ export class MyScene extends CGFscene {
     
     this.plane.display();
     this.panorama.display();
+
+    this.pushMatrix();
+    
+    this.translate(-40, 0, -20);
+
     this.building.display();
-  
+
+    this.popMatrix();
+
+    this.pushMatrix();
+    
+    this.translate(30, 0, 30);
+    this.forest.display();
+
+    this.popMatrix();
   }
 }

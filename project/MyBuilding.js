@@ -3,7 +3,7 @@ import {MyUnitCube} from './MyUnitCube.js';
 import {MyWindow} from './MyWindow.js';
 import {MySign} from './MySign.js';  
 import {MyDoor} from './MyDoor.js';
-import { MyQuad } from './MyQuad.js';
+import {MyQuad} from './MyQuad.js';
 
 /**
  * MyBuilding
@@ -44,7 +44,7 @@ export class MyBuilding extends CGFobject {
         const depth_proportion = 0.75;
         const translate_proportion = width_proportion + (1-width_proportion)/2
         const main_building_width = this.width / (1 + 2 * width_proportion);
-        const floor_height = 5;
+        const floor_height = 10;
 
         // Window dimensions
         const window_size = floor_height * 0.5;
@@ -92,16 +92,16 @@ export class MyBuilding extends CGFobject {
         this.scene.pushMatrix();
                 
         this.scene.translate(0, floor_height - 0.65, main_building_width/2 + 0.1);
-        this.scene.scale(5,1.3,1)
+        this.scene.scale(main_building_width * 0.4, floor_height * 0.2, 1)
         this.sign.display();
 
         this.scene.popMatrix();
 
         // Main Building - First Floor Door
         this.scene.pushMatrix();
-                
-        this.scene.translate(0, 1.7, main_building_width/2 + 0.1);
-        this.scene.scale(3,3.4,1);
+
+        this.scene.translate(0, floor_height * 0.35, main_building_width/2 + 0.1);
+        this.scene.scale(main_building_width * 0.3, floor_height * 0.7, 1);
         this.door.display();
 
         this.scene.popMatrix();
