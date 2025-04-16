@@ -5,7 +5,7 @@ import {CGFobject} from '../lib/CGF.js';
  * @constructor
  * @param scene - Reference to MyScene object
  */
-export class MyUnitCube extends CGFobject { //tudo o que é desenhado tem de extender de CGFobject
+export class MyUnitCube extends CGFobject {
     constructor(scene) {
         super(scene);
         this.initBuffers();

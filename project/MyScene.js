@@ -2,6 +2,7 @@ import { CGFscene, CGFcamera, CGFaxis, CGFtexture, CGFappearance } from "../lib/
 import { MyPlane } from "./MyPlane.js";
 import { MyPanorama } from "./MyPanorama.js";
 import { MyBuilding } from "./MyBuilding.js";
+import { MyWindow } from "./MyWindow.js";
 
 
 /**
@@ -38,7 +39,8 @@ export class MyScene extends CGFscene {
     this.axis = new CGFaxis(this, 20, 1);
     this.plane = new MyPlane(this, 64);
     this.panorama = new MyPanorama(this, this.panoramaTexture);
-    this.building = new MyBuilding(this, 30, 4, 2, "dummy", [0.8,0,0,0]);
+    // Building parameters: total width, nFloors, nWindows, windowText, color
+    this.building = new MyBuilding(this, 30, 4, 2, "textures/window.jpg", [0.8,0,0,0]);
 
     this.displayNormal = true;
   }
@@ -83,7 +85,7 @@ export class MyScene extends CGFscene {
   }
 
   setDefaultAppearance() {
-    this.setAmbient(1, 1, 1.0, 1.0);
+    this.setAmbient(1.0, 1.0, 1.0, 1.0);
     this.setDiffuse(0.5, 0.5, 0.5, 1.0);
     this.setSpecular(0.5, 0.5, 0.5, 1.0);
     this.setShininess(10.0);
@@ -100,6 +102,8 @@ export class MyScene extends CGFscene {
     // Apply transformations corresponding to the camera position relative to the origin
     this.applyViewMatrix();
 
+    this.lights[0].update();
+
     // Draw axis
     this.axis.display();
 
@@ -108,5 +112,6 @@ export class MyScene extends CGFscene {
     this.plane.display();
     this.panorama.display();
     this.building.display();
+  
   }
 }

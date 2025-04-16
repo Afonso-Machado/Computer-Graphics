@@ -1,12 +1,16 @@
 import {CGFobject, CGFappearance} from '../lib/CGF.js';
 import {MyUnitCube} from './MyUnitCube.js';
+import {MyWindow} from './MyWindow.js';
+import {MySign} from './MySign.js';  
+import {MyDoor} from './MyDoor.js';
+import { MyQuad } from './MyQuad.js';
 
 /**
  * MyBuilding
  * @constructor
  * @param scene - Reference to MyScene object
  */
-export class MyBuilding extends CGFobject { //tudo o que é desenhado tem de extender de CGFobject
+export class MyBuilding extends CGFobject {
     constructor(scene, width, nFloors, nWindows, windowText, color) {
         super(scene);
         this.width = width;
@@ -14,49 +18,146 @@ export class MyBuilding extends CGFobject { //tudo o que é desenhado tem de ext
         this.nWindows = nWindows;
         this.windowText = windowText;
         this.color = color;
-        this.unitCUbe = new MyUnitCube(scene);
+        this.unitCube = new MyUnitCube(scene);
+        this.window = new MyWindow(scene, windowText);
+        this.sign = new MySign(scene);
+        this.door = new MyDoor(scene);
+        this.quad = new MyQuad(scene);
         this.initTexture();
     }
 
     initTexture() {
         // Create building material
         this.buildingMaterial = new CGFappearance(this.scene);
-        this.buildingMaterial.setAmbient(0.1, 0.1, 0.1, 1);
+        this.buildingMaterial.setAmbient(this.color[0] * 0.1, this.color[1] * 0.1, this.color[2] * 0.1, 1);
         this.buildingMaterial.setDiffuse(this.color[0], this.color[1], this.color[2], 1);
+
+        this.heliportMaterial = new CGFappearance(this.scene);
+        this.heliportMaterial.setEmission(1,1,1,1);
+        this.heliportMaterial.loadTexture("textures/Heliport.png");
+        this.heliportMaterial.setTextureWrap('REPEAT', 'REPEAT');
     }
 
     display(){
-        const proportion = 0.75;
-        const main_building_width = this.width / (1 + 2 * proportion);
+        // Structure dimensions
+        const width_proportion = 0.90;
+        const depth_proportion = 0.75;
+        const translate_proportion = width_proportion + (1-width_proportion)/2
+        const main_building_width = this.width / (1 + 2 * width_proportion);
         const floor_height = 5;
+
+        // Window dimensions
+        const window_size = floor_height * 0.5;
+        const main_window_spacing = main_building_width / this.nWindows;
+        const side_window_spacing = (main_building_width * width_proportion) / this.nWindows;
         
-        // Apply Material
-        this.buildingMaterial.apply();
-        
-        // Main Building
+
+        // Main Building - Structure
         this.scene.pushMatrix();
         
+        this.scene.translate(0, (this.nFloors * floor_height) / 2, 0);
         this.scene.scale(main_building_width, this.nFloors * floor_height, main_building_width);
-        this.unitCUbe.display();
+        this.buildingMaterial.apply();
+        this.unitCube.display();
 
         this.scene.popMatrix();
 
-        // Left Building
+        // Main Building - Roof
         this.scene.pushMatrix();
-        this.scene.translate(-main_building_width * 0.75,0,0);
+
+        this.scene.translate(0, (this.nFloors * floor_height) + 0.1, 0);
+        this.scene.rotate(-90*(Math.PI/180), 1, 0, 0);
+        this.scene.scale(main_building_width,main_building_width,0);
+        this.heliportMaterial.apply();
+        this.quad.display();
         
-        this.scene.scale(main_building_width * 0.75, this.nFloors * floor_height - 1, main_building_width * 0.75);
-        this.unitCUbe.display();
-
         this.scene.popMatrix();
+        
+        // Main Building - Windows
+        for(let i = 1; i < this.nFloors; i++){
+            for(let j = 0; j < this.nWindows; j++){   
+                const window_x_position = -main_building_width/2 + main_window_spacing * j + main_window_spacing / 2;
+                
+                this.scene.pushMatrix();
+                
+                this.scene.translate(window_x_position, floor_height * i + (floor_height/2), main_building_width/2 + 0.1);
+                this.scene.scale(window_size, window_size, 0);
+                this.window.display();
 
-        // Right Building
+                this.scene.popMatrix();
+            }
+        }
+        
+        // Main Building - First Floor Sign
         this.scene.pushMatrix();
-        this.scene.translate(main_building_width * 0.75,0,0);
-        this.scene.scale(main_building_width * 0.75, this.nFloors * floor_height - 1, main_building_width * 0.75);
-        this.unitCUbe.display();
+                
+        this.scene.translate(0, floor_height - 0.65, main_building_width/2 + 0.1);
+        this.scene.scale(5,1.3,1)
+        this.sign.display();
 
         this.scene.popMatrix();
+
+        // Main Building - First Floor Door
+        this.scene.pushMatrix();
+                
+        this.scene.translate(0, 1.7, main_building_width/2 + 0.1);
+        this.scene.scale(3,3.4,1);
+        this.door.display();
+
+        this.scene.popMatrix();
+        
+
+        // Left Building - Structure
+        this.scene.pushMatrix();
+        
+        this.scene.translate(-main_building_width * translate_proportion, ((this.nFloors - 1) * floor_height) / 2, -(main_building_width * ((1-depth_proportion)/2)));
+        this.scene.scale(main_building_width * width_proportion, (this.nFloors - 1) * floor_height, main_building_width * depth_proportion);
+
+        this.buildingMaterial.apply();
+        this.unitCube.display();
+
+        this.scene.popMatrix();
+        
+        // Left Building - Windows
+        for(let i = 0; i < this.nFloors - 1; i++){
+            for(let j = 0; j < this.nWindows; j++){   
+                const window_x_position = -main_building_width/2 - main_building_width * width_proportion + side_window_spacing * j + side_window_spacing / 2;
+
+                this.scene.pushMatrix();
+                
+                this.scene.translate(window_x_position, floor_height * i + (floor_height/2), (main_building_width * depth_proportion)/2 -(main_building_width * ((1-depth_proportion)/2)) + 0.1);
+                this.scene.scale(window_size, window_size, 0);
+                this.window.display();
+
+                this.scene.popMatrix();
+            }
+        }
+        
+        
+        // Right Building - Structure
+        this.scene.pushMatrix();
+        
+        this.scene.translate(main_building_width * translate_proportion, ((this.nFloors - 1) * floor_height) / 2, -(main_building_width * ((1-depth_proportion)/2)));
+        this.scene.scale(main_building_width * width_proportion, (this.nFloors - 1) * floor_height, main_building_width * depth_proportion);
+        this.buildingMaterial.apply();
+        this.unitCube.display();
+
+        this.scene.popMatrix();
+
+        // Right Building - Windows
+        for(let i = 0; i < this.nFloors - 1; i++){
+            for(let j = 0; j < this.nWindows; j++){   
+                const window_x_position = main_building_width/2 + main_building_width * width_proportion - side_window_spacing * j - side_window_spacing / 2;
+
+                this.scene.pushMatrix();
+                
+                this.scene.translate(window_x_position, floor_height * i + (floor_height/2), (main_building_width * depth_proportion)/2 -(main_building_width * ((1-depth_proportion)/2)) + 0.1);
+                this.scene.scale(window_size, window_size, 0);
+                this.window.display();
+
+                this.scene.popMatrix();
+            }
+        }
     }
    
 }
