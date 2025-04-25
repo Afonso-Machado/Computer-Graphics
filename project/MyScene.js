@@ -3,6 +3,7 @@ import {MyPlane} from "./MyPlane.js";
 import {MyPanorama} from "./MyPanorama.js";
 import {MyBuilding} from "./MyBuilding.js";
 import {MyForest} from "./MyForest.js";
+import { MyHeli } from "./MyHeli.js";
 
 /**
  * MyScene
@@ -42,6 +43,8 @@ export class MyScene extends CGFscene {
     this.building = new MyBuilding(this, 60, 4, 2, "textures/window.jpg", [0.8,0,0,0]);
     // Forest parameters: n_linhas, n_col
     this.forest = new MyForest(this, 2, 5);
+
+    this.myHeli = new MyHeli(this);
 
     this.displayNormal = true;
   }
@@ -109,15 +112,16 @@ export class MyScene extends CGFscene {
     this.axis.display();
 
     this.setDefaultAppearance();
+    /*
     
-    this.plane.display();
-    this.panorama.display();
+    //this.plane.display();
+    //this.panorama.display();
 
-    this.pushMatrix();
+    //this.pushMatrix();
     
-    this.translate(-40, 0, -20);
+    //this.translate(-40, 0, -20);
 
-    this.building.display();
+    //this.building.display();
 
     this.popMatrix();
 
@@ -127,5 +131,9 @@ export class MyScene extends CGFscene {
     this.forest.display();
 
     this.popMatrix();
+
+    */
+   this.scale(10,10,10);
+    this.myHeli.display();
   }
 }
