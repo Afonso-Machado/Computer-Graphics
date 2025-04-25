@@ -80,13 +80,16 @@ export class MyScene extends CGFscene {
       text += " S ";
       keysPressed = true;
     }
+
+    if (this.gui.isKeyPressed("KeyP")) {
+      text += " P ";
+      keysPressed = true;
+      this.myHeli.takeOff();
+    }
     if (keysPressed)
       console.log(text);
   }
 
-  update(t) {
-    this.checkKeys();
-  }
 
   setDefaultAppearance() {
     this.setAmbient(1.0, 1.0, 1.0, 1.0);
@@ -112,16 +115,16 @@ export class MyScene extends CGFscene {
     this.axis.display();
 
     this.setDefaultAppearance();
+    
     /*
-    
-    //this.plane.display();
-    //this.panorama.display();
+    this.plane.display();
+    this.panorama.display();
 
-    //this.pushMatrix();
+    this.pushMatrix();
     
-    //this.translate(-40, 0, -20);
+    this.translate(-40, 0, -20);
 
-    //this.building.display();
+    this.building.display();
 
     this.popMatrix();
 
@@ -132,8 +135,14 @@ export class MyScene extends CGFscene {
 
     this.popMatrix();
 
+    this.pushMatrix();
+
+    this.translate(-40, 48, -20);
     */
+  
    this.scale(10,10,10);
+  
     this.myHeli.display();
+    //this.popMatrix();
   }
 }
