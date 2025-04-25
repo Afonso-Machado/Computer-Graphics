@@ -28,8 +28,8 @@ export class MyForest extends CGFobject {
                 this.offsets.push([offset_x, offset_z])
                 
                 // Randomizing tree parameters
-                const x_rotation = Math.random() * 10;
-                const z_rotation = Math.random() * 10;
+                const x_rotation = (Math.random()*2 - 1) * 10;
+                const z_rotation = (Math.random()*2 - 1) * 10;
                 const radius = 1 + Math.random() * 4;
                 const height = (radius* 30) / 4;
                 const color = [0.2, 0.24 + Math.random() * (0.5 - 0.24), 0.16];
