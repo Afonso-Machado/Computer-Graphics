@@ -51,8 +51,6 @@ export class MyCylinder extends CGFobject {
             }
         }
 
-        console.log("HEREEEEE");
-        console.log(this.indices);
 
         //The defined indices (and corresponding vertices)
         //will be read in groups of three to draw triangles

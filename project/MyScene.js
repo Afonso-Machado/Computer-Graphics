@@ -44,7 +44,8 @@ export class MyScene extends CGFscene {
     // Forest parameters: n_linhas, n_col
     this.forest = new MyForest(this, 2, 5);
 
-    this.myHeli = new MyHeli(this);
+    this.myHeli = new MyHeli(this, -40, this.building.floor_height * this.building.nFloors + 2.4, -20, 0, [0,0,0]);
+    this.myHeli.setLakePosition(1000, 1000, 1000);
 
     this.displayNormal = true;
   }
@@ -62,7 +63,7 @@ export class MyScene extends CGFscene {
       0.1,
       1000,
       vec3.fromValues(50, 50, 50),
-      vec3.fromValues(0, 0, 0)
+      vec3.fromValues(-40, 48, -20)
     );
   }
 
@@ -74,22 +75,74 @@ export class MyScene extends CGFscene {
     if (this.gui.isKeyPressed("KeyW")) {
       text += " W ";
       keysPressed = true;
+
+      if (this.myHeli.state == "FLIGHT")
+        this.myHeli.accelarate(3);
     }
 
     if (this.gui.isKeyPressed("KeyS")) {
       text += " S ";
       keysPressed = true;
+
+      if (this.myHeli.state == "FLIGHT")
+        this.myHeli.accelarate(-3);
+    }
+
+    if (this.gui.isKeyPressed("KeyA")) {
+      text += " A ";
+      keysPressed = true;
+
+      if (this.myHeli.state == "FLIGHT")
+        this.myHeli.turn(5);
+    }
+
+    if (this.gui.isKeyPressed("KeyD")) {
+      text += " D ";
+      keysPressed = true;
+      
+      if (this.myHeli.state == "FLIGHT")
+        this.myHeli.turn(-5);
+    }
+
+    if (this.gui.isKeyPressed("KeyR")) {
+      text += " R ";
+      keysPressed = true;
+
+      this.myHeli.resetPosition();
     }
 
     if (this.gui.isKeyPressed("KeyP")) {
       text += " P ";
       keysPressed = true;
-      this.myHeli.takeOff();
+      
+      if (this.myHeli.state == "INITIAL")
+        this.myHeli.takeOff();
     }
+
+    if (this.gui.isKeyPressed("KeyL")) {
+      text += " L ";
+      keysPressed = true;
+      
+      console.log(this.myHeli.isOverLake())
+
+      if (this.myHeli.isWaterBucketEmpty && !this.myHeli.isOverLake()) {
+        this.myHeli.backToBase();
+      }
+        
+        
+    }
+
     if (keysPressed)
       console.log(text);
   }
 
+  update(t) {
+    // Get user input
+    this.checkKeys();
+
+    // Update helicopter position
+    this.myHeli.updatePosition(t);
+  }
 
   setDefaultAppearance() {
     this.setAmbient(1.0, 1.0, 1.0, 1.0);
@@ -116,7 +169,7 @@ export class MyScene extends CGFscene {
 
     this.setDefaultAppearance();
     
-    /*
+    
     this.plane.display();
     this.panorama.display();
 
@@ -134,15 +187,7 @@ export class MyScene extends CGFscene {
     this.forest.display();
 
     this.popMatrix();
-
-    this.pushMatrix();
-
-    this.translate(-40, 48, -20);
-    */
-  
-   this.scale(10,10,10);
   
     this.myHeli.display();
-    //this.popMatrix();
   }
 }

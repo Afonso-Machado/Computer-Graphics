@@ -15,6 +15,7 @@ export class MyBuilding extends CGFobject {
         super(scene);
         this.width = width;
         this.nFloors = nFloors;
+        this.floor_height = 10;
         this.nWindows = nWindows;
         this.windowText = windowText;
         this.color = color;
@@ -44,10 +45,9 @@ export class MyBuilding extends CGFobject {
         const depth_proportion = 0.75;
         const translate_proportion = width_proportion + (1-width_proportion)/2
         const main_building_width = this.width / (1 + 2 * width_proportion);
-        const floor_height = 10;
 
         // Window dimensions
-        const window_size = floor_height * 0.5;
+        const window_size = this.floor_height * 0.5;
         const main_window_spacing = main_building_width / this.nWindows;
         const side_window_spacing = (main_building_width * width_proportion) / this.nWindows;
         
@@ -55,8 +55,8 @@ export class MyBuilding extends CGFobject {
         // Main Building - Structure
         this.scene.pushMatrix();
         
-        this.scene.translate(0, (this.nFloors * floor_height) / 2, 0);
-        this.scene.scale(main_building_width, this.nFloors * floor_height, main_building_width);
+        this.scene.translate(0, (this.nFloors * this.floor_height) / 2, 0);
+        this.scene.scale(main_building_width, this.nFloors * this.floor_height, main_building_width);
         this.buildingMaterial.apply();
         this.unitCube.display();
 
@@ -65,7 +65,7 @@ export class MyBuilding extends CGFobject {
         // Main Building - Roof
         this.scene.pushMatrix();
 
-        this.scene.translate(0, (this.nFloors * floor_height) + 0.1, 0);
+        this.scene.translate(0, (this.nFloors * this.floor_height) + 0.1, 0);
         this.scene.rotate(-90*(Math.PI/180), 1, 0, 0);
         this.scene.scale(main_building_width,main_building_width,0);
         this.heliportMaterial.apply();
@@ -80,7 +80,7 @@ export class MyBuilding extends CGFobject {
                 
                 this.scene.pushMatrix();
                 
-                this.scene.translate(window_x_position, floor_height * i + (floor_height/2), main_building_width/2 + 0.1);
+                this.scene.translate(window_x_position, this.floor_height * i + (this.floor_height/2), main_building_width/2 + 0.1);
                 this.scene.scale(window_size, window_size, 0);
                 this.window.display();
 
@@ -91,8 +91,8 @@ export class MyBuilding extends CGFobject {
         // Main Building - First Floor Sign
         this.scene.pushMatrix();
                 
-        this.scene.translate(0, floor_height - 0.65, main_building_width/2 + 0.1);
-        this.scene.scale(main_building_width * 0.4, floor_height * 0.2, 1)
+        this.scene.translate(0, this.floor_height - 0.65, main_building_width/2 + 0.1);
+        this.scene.scale(main_building_width * 0.4, this.floor_height * 0.2, 1)
         this.sign.display();
 
         this.scene.popMatrix();
@@ -100,8 +100,8 @@ export class MyBuilding extends CGFobject {
         // Main Building - First Floor Door
         this.scene.pushMatrix();
 
-        this.scene.translate(0, floor_height * 0.35, main_building_width/2 + 0.1);
-        this.scene.scale(main_building_width * 0.3, floor_height * 0.7, 1);
+        this.scene.translate(0, this.floor_height * 0.35, main_building_width/2 + 0.1);
+        this.scene.scale(main_building_width * 0.3, this.floor_height * 0.7, 1);
         this.door.display();
 
         this.scene.popMatrix();
@@ -110,8 +110,8 @@ export class MyBuilding extends CGFobject {
         // Left Building - Structure
         this.scene.pushMatrix();
         
-        this.scene.translate(-main_building_width * translate_proportion, ((this.nFloors - 1) * floor_height) / 2, -(main_building_width * ((1-depth_proportion)/2)));
-        this.scene.scale(main_building_width * width_proportion, (this.nFloors - 1) * floor_height, main_building_width * depth_proportion);
+        this.scene.translate(-main_building_width * translate_proportion, ((this.nFloors - 1) * this.floor_height) / 2, -(main_building_width * ((1-depth_proportion)/2)));
+        this.scene.scale(main_building_width * width_proportion, (this.nFloors - 1) * this.floor_height, main_building_width * depth_proportion);
 
         this.buildingMaterial.apply();
         this.unitCube.display();
@@ -125,7 +125,7 @@ export class MyBuilding extends CGFobject {
 
                 this.scene.pushMatrix();
                 
-                this.scene.translate(window_x_position, floor_height * i + (floor_height/2), (main_building_width * depth_proportion)/2 -(main_building_width * ((1-depth_proportion)/2)) + 0.1);
+                this.scene.translate(window_x_position, this.floor_height * i + (this.floor_height/2), (main_building_width * depth_proportion)/2 -(main_building_width * ((1-depth_proportion)/2)) + 0.1);
                 this.scene.scale(window_size, window_size, 0);
                 this.window.display();
 
@@ -137,8 +137,8 @@ export class MyBuilding extends CGFobject {
         // Right Building - Structure
         this.scene.pushMatrix();
         
-        this.scene.translate(main_building_width * translate_proportion, ((this.nFloors - 1) * floor_height) / 2, -(main_building_width * ((1-depth_proportion)/2)));
-        this.scene.scale(main_building_width * width_proportion, (this.nFloors - 1) * floor_height, main_building_width * depth_proportion);
+        this.scene.translate(main_building_width * translate_proportion, ((this.nFloors - 1) * this.floor_height) / 2, -(main_building_width * ((1-depth_proportion)/2)));
+        this.scene.scale(main_building_width * width_proportion, (this.nFloors - 1) * this.floor_height, main_building_width * depth_proportion);
         this.buildingMaterial.apply();
         this.unitCube.display();
 
@@ -151,7 +151,7 @@ export class MyBuilding extends CGFobject {
 
                 this.scene.pushMatrix();
                 
-                this.scene.translate(window_x_position, floor_height * i + (floor_height/2), (main_building_width * depth_proportion)/2 -(main_building_width * ((1-depth_proportion)/2)) + 0.1);
+                this.scene.translate(window_x_position, this.floor_height * i + (this.floor_height/2), (main_building_width * depth_proportion)/2 -(main_building_width * ((1-depth_proportion)/2)) + 0.1);
                 this.scene.scale(window_size, window_size, 0);
                 this.window.display();
 

@@ -71,7 +71,7 @@ export class TopHeli extends CGFobject {
            [10,5,11],
            [10,4,5]
         ];
-        this.normals = new Array(this.vertices.length).fill(0); // we will overwrite normals later if needed
+        this.normals = new Array(this.vertices.length).fill(0); 
 
         this.indices = [];
         // Iterate each triangle, compute normal, duplicate vertices
