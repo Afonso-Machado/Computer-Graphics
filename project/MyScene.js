@@ -122,13 +122,9 @@ export class MyScene extends CGFscene {
     if (this.gui.isKeyPressed("KeyL")) {
       text += " L ";
       keysPressed = true;
-      
-      console.log(this.myHeli.isOverLake())
 
-      if (this.myHeli.isWaterBucketEmpty && !this.myHeli.isOverLake()) {
+      if (this.myHeli.isWaterBucketEmpty && !this.myHeli.isOverLake())
         this.myHeli.backToBase();
-      }
-        
         
     }
 

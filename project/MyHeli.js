@@ -6,6 +6,7 @@ import { MyPyramid } from './MyPyramid.js';
 import { TopHeli } from './TopHeli.js';
 import { MyPrism } from './MyPrism.js';
 import { MyQuad } from './MyQuad.js';
+
 /**
  * MyHeli - Class representing a helicopter with animated parts
  * @constructor
@@ -29,7 +30,7 @@ export class MyHeli extends CGFobject {
         this.startPosZ = pos_z;
 
         // Lake Related
-        this.isWaterBucketEmpty = false;
+        this.isWaterBucketEmpty = true;
         this.lakePosX = null;
         this.lakePosY = null;
         this.lakePosZ = null;
@@ -37,9 +38,7 @@ export class MyHeli extends CGFobject {
         // Flight Related
         this.state = "INITIAL";
         this.cruiseAltitude = 20 + this.pos_y;
-
-        this.isReturningToBase = false;
-        this.returnSpeed = 2.5;
+        this.returnSpeed = 10;
         
         // Member shapes
         this.body = new MyUnitCube(this.scene);
@@ -94,53 +93,37 @@ export class MyHeli extends CGFobject {
                 break;
             case "RETURNING_TO_BASE":
                 const dirX = this.startPosX - this.pos_x;
-                const dirZ = this.startPosZ - this.pos_z;
+                const dirZ = -(this.startPosZ - this.pos_z);
 
-                let angleRad = Math.atan2(dirX, dirZ); 
-                let angleDeg = angleRad * (180 / Math.PI); 
-
-
-                let diff = angleDeg - this.rotation_y;
-
+                let diff = this.angleBetweenVectorAndAngle(dirX, dirZ, this.rotation_y);
                 
-                diff = ((diff + 180) % 360) - 180;
+                // Plane not yet facing the target direction
+                if (Math.abs(diff) >= 3) {
+                    // Turn speed
+                    const turnSpeed = 10;
+                    let change = turnSpeed
 
-                
-                if (Math.abs(diff) < 1) {
-                    this.rotation_y = this.targetRotation;
-                    
-                    const rad = this.rotation_y * Math.PI / 180;
-                    const returnSpeed = 5; 
-                    this.velocity[0] = -Math.cos(rad) * returnSpeed;
-                    this.velocity[1] = 0;
-                    this.velocity[2] = Math.sin(rad) * returnSpeed;
-                    
-                } else {
-                
-                    const turnSpeed = 2;
-                    if (diff > 0) {
-                        this.turn(turnSpeed);
-                    } else {
-                        this.turn(-turnSpeed);
-                    }
+                    if (Math.abs(diff) < turnSpeed)
+                        change = diff;
+
+                    diff < 0 ? this.turn(turnSpeed) : this.turn(-turnSpeed);
+                    return;
                 }
 
+                // Plane not yet above helipad
+                const distance = Math.hypot(dirX, dirZ);
                 
-                const distance = Math.sqrt(dirX * dirX + 0 + dirZ * dirZ);
-        
-                if (distance < 0.5) { 
+                if (distance >= 0.5) {
+                    this.velocity[0] = dirX / distance * this.returnSpeed;
+                    this.velocity[2] = -dirZ / distance * this.returnSpeed;
+                    return;
+                } else {
                     this.pos_x = this.startPosX;
                     this.pos_z = this.startPosZ;
-        
+
                     this.velocity = [0, 0, 0];
-                    this.isReturningToBase = false;
-                    this.state = "INITIAL";
-                } else {
-                    const dir_normalized = [dirX / distance, 0, dirZ / distance];
-        
-                    this.velocity[0] = dir_normalized[0] * this.returnSpeed;
-                    this.velocity[2] = dir_normalized[2] * this.returnSpeed;
-                }    
+                    this.state = "FLIGHT";
+                }
 
                 break;
         }
@@ -150,13 +133,37 @@ export class MyHeli extends CGFobject {
     isOverLake() {
         const lakeRadius = 0.1;
 
-        return
-            pos_x >= (lakePosX - lakeRadius) && pos_x <= (lakePosX + lakeRadius) &&
-            pos_z >= (lakePosZ - lakeRadius) && pos_z <= (lakePosZ + lakeRadius);
+        return this.pos_x >= (this.lakePosX - lakeRadius) && this.pos_x <= (this.lakePosX + lakeRadius) &&
+            this.pos_z >= (this.lakePosZ - lakeRadius) && this.pos_z <= (this.lakePosZ + lakeRadius);
     }
-    
-    getModuleVelocity() {
-        return Math.sqrt(this.velocity[0] * this.velocity[0] + this.velocity[1] * this.velocity[1] + this.velocity[2] * this.velocity[2]);
+
+    angleBetweenVectorAndAngle(vx, vy, angleDeg) {
+        // Convert angle to radians
+        let angleRad = angleDeg * (Math.PI / 180);
+
+        // Build second vector from angle (unit length)
+        let ux = Math.cos(angleRad);
+        let uy = Math.sin(angleRad);
+
+        // Now find angle between (vx, vy) and (ux, uy)
+        let dot = vx * ux + vy * uy;
+        let magV = Math.hypot(vx, vy);
+
+        if (magV === 0) return 0;
+
+        let cosTheta = dot / magV;
+        cosTheta = Math.min(Math.max(cosTheta, -1), 1);
+
+        let angleBetweenRad = Math.acos(cosTheta);
+        let angleBetweenDeg = angleBetweenRad * (180 / Math.PI);
+
+        // Cross product to determine sign
+        let cross = vx * uy - vy * ux;
+        if (cross < 0) {
+            angleBetweenDeg = -angleBetweenDeg; // Turn right (negative)
+        }
+
+        return angleBetweenDeg;
     }
 
     turn(v) {
@@ -165,22 +172,22 @@ export class MyHeli extends CGFobject {
         const rad = this.rotation_y * Math.PI / 180;
 
         // Update velocity direction while not changing its module
-        const speed = this.getModuleVelocity();
-        this.velocity[0] = speed * -Math.cos(rad);
-        this.velocity[2] = speed * Math.sin(rad);
+        const speed = Math.hypot(this.velocity[0], this.velocity[2]);
+        this.velocity[0] = speed * Math.cos(rad);
+        this.velocity[2] = speed * -Math.sin(rad);
     }
 
     accelarate(v) {
-        const speed = this.getModuleVelocity();
+        const speed = Math.hypot(this.velocity[0], this.velocity[2]);
         
         const rad = this.rotation_y * Math.PI / 180;
 
         let newSpeed = speed + v;
         if (newSpeed < 0) newSpeed = 0;
 
-        this.velocity[0] = -Math.cos(rad) * newSpeed;
+        this.velocity[0] = Math.cos(rad) * newSpeed;
         this.velocity[1] = 0;
-        this.velocity[2] = Math.sin(rad) * newSpeed;
+        this.velocity[2] = -Math.sin(rad) * newSpeed;
     }
 
     resetPosition() {
@@ -209,7 +216,7 @@ export class MyHeli extends CGFobject {
         
         this.scene.translate(this.pos_x, this.pos_y, this.pos_z);
         this.scene.scale(3,3,3);
-        this.scene.rotate(this.rotation_y*(Math.PI/180), 0, 1, 0);
+        this.scene.rotate((this.rotation_y - 180) * (Math.PI/180), 0, 1, 0);
 
         this.scene.pushMatrix();
         this.scene.scale(2,1,1);
