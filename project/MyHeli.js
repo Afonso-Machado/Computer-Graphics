@@ -6,6 +6,7 @@ import { MyPyramid } from './MyPyramid.js';
 import { TopHeli } from './TopHeli.js';
 import { MyPrism } from './MyPrism.js';
 import { MyQuad } from './MyQuad.js';
+import { MyBucket } from './MyBucket.js';
 
 /**
  * MyHeli - Class representing a helicopter with animated parts
@@ -22,12 +23,17 @@ export class MyHeli extends CGFobject {
         this.pos_y = pos_y;
         this.pos_z = pos_z;
         this.rotation_y = rotation_y;
+        this.rotation_z = 0;
         this.velocity = velocity;
 
         this.lastUpdateTime = Date.now();
         this.startPosX = pos_x;
         this.startPosY = pos_y;
         this.startPosZ = pos_z;
+
+        this.bucketOn = false;
+        this.bucketHeight = 0;
+        this.bucketDescending = false;
 
         // Lake Related
         this.isWaterBucketEmpty = true;
@@ -37,8 +43,10 @@ export class MyHeli extends CGFobject {
         
         // Flight Related
         this.state = "INITIAL";
-        this.cruiseAltitude = 20 + this.pos_y;
+        this.cruiseAltitude = 40 + this.pos_y;
         this.returnSpeed = 10;
+        this.proprelerAng = 0;
+        this.proprelerOn = false;
         
         // Member shapes
         this.body = new MyUnitCube(this.scene);
@@ -48,6 +56,7 @@ export class MyHeli extends CGFobject {
         this.MyCylinder = new MyCylinder(this.scene, 8, 1);
         this.propreler = new MyQuad(this.scene);
         this.rotor = new MyPrism(this.scene, 6, 1);
+        this.bucket = new MyBucket(this.scene,8,1);
         
         this.initTexture();
     }
@@ -88,6 +97,8 @@ export class MyHeli extends CGFobject {
                     this.pos_y = this.cruiseAltitude;
                     this.velocity[1] = 0;
                     this.state = "FLIGHT";
+                    this.bucketOn = true;
+                    this.bucketDescending = true;
                 }
                 
                 break;
@@ -116,12 +127,14 @@ export class MyHeli extends CGFobject {
                 if (distance >= 0.5) {
                     this.velocity[0] = dirX / distance * this.returnSpeed;
                     this.velocity[2] = -dirZ / distance * this.returnSpeed;
+                    this.inclineHeli(10);
                     return;
                 } else {
                     this.pos_x = this.startPosX;
                     this.pos_z = this.startPosZ;
 
                     this.velocity = [0, 0, 0];
+                    this.rotation_z = 0;
                 }
 
                 // Rotate to match initial position
@@ -138,6 +151,14 @@ export class MyHeli extends CGFobject {
                     diff < 0 ? this.turn(change) : this.turn(-change);
                     return;
                 }
+                
+
+                this.bucketDescending = false;
+                if (this.bucketHeight == 0) {
+                    this.bucketOn = false;
+                } else {
+                    return;
+                }
 
                 // Land
                 this.landing();
@@ -147,6 +168,7 @@ export class MyHeli extends CGFobject {
                 if (this.pos_y <= this.startPosY) {
                     this.pos_y = this.startPosY;
                     this.velocity[1] = 0;
+                    this.proprelerOn = false;
                     this.state = "INITIAL";
                 }
                 break;
@@ -214,7 +236,10 @@ export class MyHeli extends CGFobject {
         const rad = this.rotation_y * Math.PI / 180;
 
         let newSpeed = speed + v;
-        if (newSpeed < 0) newSpeed = 0;
+        if (newSpeed < 0) {
+            newSpeed = 0;
+            this.rotation_z = 0;
+        }
 
         this.velocity[0] = Math.cos(rad) * newSpeed;
         this.velocity[1] = 0;
@@ -228,31 +253,69 @@ export class MyHeli extends CGFobject {
         this.pos_x = this.startPosX;
         this.pos_y = this.startPosY;
         this.pos_z = this.startPosZ;
+        this.rotation_z = 0;
 
         this.state = "INITIAL";
+
+        this.proprelerOn = false;
+        this.bucketOn = false;
+        this.bucketHeight = 0;
+        this.bucketDescending = false;
     }
 
     takeOff() {
         this.velocity[1] = 30;
         this.state = "TAKING_OFF";
+
+        this.proprelerOn = true;
     }
 
     landing() {
+        this.bucketOn = false;
         this.velocity[1] = -30;
         this.state = "LANDING";
+        
     }
 
     backToBase() {
         this.velocity = [0, 0, 0];
         this.state = "RETURNING_TO_BASE";
+        this.rotation_z = 0;
+    }
+
+    inclineHeli(degrees){
+        const radians = degrees * (Math.PI / 180);
+        this.rotation_z = radians;
     }
 
     display() {
+        // Advance propreler angle
+        if (this.proprelerOn) { 
+            this.proprelerAng += 0.1;
+            if (this.proprelerAng >= 360) {
+                this.proprelerAng = 0;
+            }
+        }
+        
+        if (this.bucketDescending) { 
+            this.bucketHeight += 0.04;
+            if (this.bucketHeight >= 4) {
+                this.bucketHeight = 4;
+            }
+        } else {
+            this.bucketHeight -= 0.04;
+            if (this.bucketHeight <= 0) {
+                this.bucketHeight = 0;
+            }
+        }
+
         this.scene.pushMatrix();
         
         this.scene.translate(this.pos_x, this.pos_y, this.pos_z);
         this.scene.scale(3,3,3);
+        
         this.scene.rotate((this.rotation_y - 180) * (Math.PI/180), 0, 1, 0);
+        this.scene.rotate(this.rotation_z, 0, 0, 1);
 
         this.scene.pushMatrix();
         this.scene.scale(2,1,1);
@@ -274,9 +337,46 @@ export class MyHeli extends CGFobject {
             this.cauda.display();
         this.scene.popMatrix();
 
+    if (this.bucketOn) {
+        //Bucket display
+        this.scene.pushMatrix();
+            this.scene.translate(0, -1.5 - this.bucketHeight, 0);
+            this.scene.rotate(-Math.PI/2, 1, 0, 0);
+            this.scene.scale(0.5,0.5,1);
+            this.bucket.display();
+        this.scene.popMatrix();
+
+        this.proprelerMaterial.apply();
+
+        this.scene.pushMatrix();
+            this.scene.scale(1,1,0.05);
+            this.scene.translate(0, -0.5 - this.bucketHeight, 0);
+            this.scene.rotate(-Math.PI/2, 1, 0, 0);
+            this.propreler.display();
+        this.scene.popMatrix();
+
+        this.scene.pushMatrix();
+            this.scene.rotate(Math.PI/2, 0, 1, 0);
+            this.scene.scale(1,1,0.05);
+            this.scene.translate(0, -0.5 - this.bucketHeight, 0);
+            this.scene.rotate(-Math.PI/2, 1, 0, 0);
+            this.propreler.display();
+        this.scene.popMatrix();
+
+        this.scene.pushMatrix();
+           
+            this.scene.translate(0, -0.5 - this.bucketHeight, 0);
+            this.scene.rotate(-Math.PI/2, 1, 0, 0);
+            this.scene.scale(0.02,0.02,this.bucketHeight);
+            this.bodyMaterial.apply();
+            this.MyCylinder.display();
+        this.scene.popMatrix();
+    }
+        // Top of the helicopter
         this.scene.pushMatrix();
             this.scene.scale(2,1,1);
             this.scene.translate(-0.5, 0.5, 0);
+            this.cabinMaterial.apply();
             this.top.display();
         this.scene.popMatrix();
         this.scene.pushMatrix();
@@ -288,24 +388,28 @@ export class MyHeli extends CGFobject {
             this.bodyMaterial.apply();
             this.MyCylinder.display();
         this.scene.popMatrix();
-
+        
         this.scene.pushMatrix();
-           
-            this.scene.scale(3,1,0.3);
-            this.scene.translate(0, 1.1, 0);
-            this.scene.rotate(-Math.PI/2, 1, 0, 0);
-            this.proprelerMaterial.apply();
-            this.propreler.display();
-        this.scene.popMatrix();
 
-        this.scene.pushMatrix();
-           
-        this.scene.rotate(Math.PI/2, 0, 1, 0);
-            this.scene.scale(3,1,0.3);
-            this.scene.translate(0, 1.1, 0);
-            
-            this.scene.rotate(-Math.PI/2, 1, 0, 0);
-            this.propreler.display();
+        // Rotate propreler
+        this.scene.rotate(this.proprelerAng, 0, 1, 0);
+
+            this.scene.pushMatrix();
+                this.scene.scale(3,1,0.3);
+                this.scene.translate(0, 1.1, 0);
+                this.scene.rotate(-Math.PI/2, 1, 0, 0);
+                this.proprelerMaterial.apply();
+                this.propreler.display();
+            this.scene.popMatrix();
+
+            this.scene.pushMatrix();
+                this.scene.rotate(Math.PI/2, 0, 1, 0);
+                this.scene.scale(3,1,0.3);
+                this.scene.translate(0, 1.1, 0);
+                this.scene.rotate(-Math.PI/2, 1, 0, 0);
+                this.propreler.display();
+            this.scene.popMatrix();
+
         this.scene.popMatrix();
 
         this.scene.pushMatrix();
@@ -324,33 +428,29 @@ export class MyHeli extends CGFobject {
             this.scene.translate(-0.1, 0, 2.7);
             
             this.scene.rotate(-Math.PI/2,0, 1, 0);
-            this.scene.scale(0.1,0.1,0.2);
+            this.scene.scale(0.05, 0.05, 0.2);
             this.bodyMaterial.apply();
             this.MyCylinder.display();
         this.scene.popMatrix();
 
+        // Back Propeller
         this.scene.pushMatrix();
-        this.scene.rotate(Math.PI/2, 0, 1, 0);
 
-            this.scene.translate(-0.3, 0, 2.7);
-            
-            this.scene.scale(1,0.5,0.1);
-            
-            this.scene.rotate(-Math.PI/2, 0, 1, 0);
+            this.scene.translate(2.7, 0, 0.3); 
             this.proprelerMaterial.apply();
-            this.propreler.display();
-        this.scene.popMatrix();
 
-        this.scene.pushMatrix();
-        this.scene.rotate(Math.PI/2, 0, 1, 0);
+            this.scene.pushMatrix();
+                this.scene.rotate(this.proprelerAng + Math.PI/2, 0, 0, 1);
+                this.scene.scale(0.5, 0.1, 1);
+                this.propreler.display();
+            this.scene.popMatrix();
 
-            this.scene.translate(-0.3, 0, 2.7);
-            
-        this.scene.scale(1,0.1,0.5);
-            
-            this.scene.rotate(Math.PI/2, 0, 1, 0);
+            this.scene.pushMatrix();
+                this.scene.rotate(this.proprelerAng, 0, 0, 1);
+                this.scene.scale(0.5, 0.1, 1);
+                this.propreler.display();
+            this.scene.popMatrix();
 
-            this.propreler.display();
         this.scene.popMatrix();
 
         // Landing Gear

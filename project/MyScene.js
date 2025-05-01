@@ -80,6 +80,7 @@ export class MyScene extends CGFscene {
       keysPressed = true;
       
       if (this.myHeli.state == "FLIGHT"){
+        this.myHeli.inclineHeli(10);
         this.myHeli.accelarate(3 * this.speedFactor);
       }
     }
@@ -88,8 +89,10 @@ export class MyScene extends CGFscene {
       text += " S ";
       keysPressed = true;
 
-      if (this.myHeli.state == "FLIGHT")
+      if (this.myHeli.state == "FLIGHT"){
+        this.myHeli.inclineHeli(-10);
         this.myHeli.accelarate(-3 * this.speedFactor);
+      }
     }
 
     if (this.gui.isKeyPressed("KeyA")) {
