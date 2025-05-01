@@ -33,9 +33,11 @@ export class MyScene extends CGFscene {
     this.setUpdatePeriod(50);
 
     // Textures
+
     this.panoramaTexture = new CGFtexture(this, "textures/panorama.jpg");
 
     //Initialize scene objects
+
     this.axis = new CGFaxis(this, 20, 1);
     this.plane = new MyPlane(this, 64);
     this.panorama = new MyPanorama(this, this.panoramaTexture);
@@ -47,7 +49,8 @@ export class MyScene extends CGFscene {
     this.myHeli = new MyHeli(this, -40, this.building.floor_height * this.building.nFloors + 2.4, -20, 0, [0,0,0]);
     this.myHeli.setLakePosition(1000, 1000, 1000);
 
-    this.displayNormal = true;
+    // Objects connected to MyInterface
+    this.speedFactor = 1;
   }
 
   initLights() {
@@ -75,9 +78,10 @@ export class MyScene extends CGFscene {
     if (this.gui.isKeyPressed("KeyW")) {
       text += " W ";
       keysPressed = true;
-
-      if (this.myHeli.state == "FLIGHT")
-        this.myHeli.accelarate(3);
+      
+      if (this.myHeli.state == "FLIGHT"){
+        this.myHeli.accelarate(3 * this.speedFactor);
+      }
     }
 
     if (this.gui.isKeyPressed("KeyS")) {
@@ -85,7 +89,7 @@ export class MyScene extends CGFscene {
       keysPressed = true;
 
       if (this.myHeli.state == "FLIGHT")
-        this.myHeli.accelarate(-3);
+        this.myHeli.accelarate(-3 * this.speedFactor);
     }
 
     if (this.gui.isKeyPressed("KeyA")) {
@@ -93,7 +97,7 @@ export class MyScene extends CGFscene {
       keysPressed = true;
 
       if (this.myHeli.state == "FLIGHT")
-        this.myHeli.turn(5);
+        this.myHeli.turn(5 * this.speedFactor);
     }
 
     if (this.gui.isKeyPressed("KeyD")) {
@@ -101,7 +105,7 @@ export class MyScene extends CGFscene {
       keysPressed = true;
       
       if (this.myHeli.state == "FLIGHT")
-        this.myHeli.turn(-5);
+        this.myHeli.turn(-5 * this.speedFactor);
     }
 
     if (this.gui.isKeyPressed("KeyR")) {
