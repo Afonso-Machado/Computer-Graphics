@@ -98,15 +98,15 @@ export class MyHeli extends CGFobject {
                 let diff = this.angleBetweenVectorAndAngle(dirX, dirZ, this.rotation_y);
                 
                 // Plane not yet facing the target direction
-                if (Math.abs(diff) >= 3) {
+                if (Math.abs(diff) >= 0.1) {
                     // Turn speed
                     const turnSpeed = 10;
                     let change = turnSpeed
 
                     if (Math.abs(diff) < turnSpeed)
-                        change = diff;
+                        change = Math.abs(diff);
 
-                    diff < 0 ? this.turn(turnSpeed) : this.turn(-turnSpeed);
+                    diff < 0 ? this.turn(change) : this.turn(-change);
                     return;
                 }
 
@@ -122,9 +122,33 @@ export class MyHeli extends CGFobject {
                     this.pos_z = this.startPosZ;
 
                     this.velocity = [0, 0, 0];
-                    this.state = "FLIGHT";
                 }
 
+                // Rotate to match initial position
+                diff = this.angleBetweenVectorAndAngle(1, 0, this.rotation_y);
+
+                if (Math.abs(diff) >= 0.1) {
+                    // Turn speed
+                    const turnSpeed = 10;
+                    let change = turnSpeed
+
+                    if (Math.abs(diff) < turnSpeed)
+                        change = Math.abs(diff);
+
+                    diff < 0 ? this.turn(change) : this.turn(-change);
+                    return;
+                }
+
+                // Land
+                this.landing();
+                
+                break;
+            case "LANDING":
+                if (this.pos_y <= this.startPosY) {
+                    this.pos_y = this.startPosY;
+                    this.velocity[1] = 0;
+                    this.state = "INITIAL";
+                }
                 break;
         }
 
@@ -169,6 +193,13 @@ export class MyHeli extends CGFobject {
     turn(v) {
         // Change rotation angle (in degrees)
         this.rotation_y += v;
+
+        // Avoid negative angles
+        if (this.rotation_y < 0) this.rotation_y = 360 + this.rotation_y;
+
+        // Avoid angles greater than 360
+        if (this.rotation_y >= 360) this.rotation_y = this.rotation_y - 360;
+
         const rad = this.rotation_y * Math.PI / 180;
 
         // Update velocity direction while not changing its module
@@ -204,6 +235,11 @@ export class MyHeli extends CGFobject {
     takeOff() {
         this.velocity[1] = 30;
         this.state = "TAKING_OFF";
+    }
+
+    landing() {
+        this.velocity[1] = -30;
+        this.state = "LANDING";
     }
 
     backToBase() {
