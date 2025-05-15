@@ -63,6 +63,7 @@ export class MyHeli extends CGFobject {
     
     // Initialization Methods
     initTexture() {
+        // TODO: Missing textures for the helicopter
         this.bodyMaterial = new CGFappearance(this.scene);
         this.bodyMaterial.setAmbient(1 , 1, 1, 1);
         this.bodyMaterial.setDiffuse(1 ,1,1,  1);

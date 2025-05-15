@@ -3,7 +3,9 @@ import {MyPlane} from "./MyPlane.js";
 import {MyPanorama} from "./MyPanorama.js";
 import {MyBuilding} from "./MyBuilding.js";
 import {MyForest} from "./MyForest.js";
-import { MyHeli } from "./MyHeli.js";
+import {MyHeli} from "./MyHeli.js";
+import {MyFire} from "./MyFire.js";
+import {MyLake} from "./MyLake.js";
 
 /**
  * MyScene
@@ -49,6 +51,9 @@ export class MyScene extends CGFscene {
     this.myHeli = new MyHeli(this, -40, this.building.floor_height * this.building.nFloors + 2.4, -20, 0, [0,0,0]);
     this.myHeli.setLakePosition(1000, 1000, 1000);
 
+    this.myFire = new MyFire(this);
+    this.myLake = new MyLake(this,40);
+
     // Objects connected to MyInterface
     this.speedFactor = 1;
   }
@@ -65,8 +70,8 @@ export class MyScene extends CGFscene {
       0.8,
       0.1,
       1000,
-      vec3.fromValues(50, 50, 50),
-      vec3.fromValues(-40, 48, -20)
+      vec3.fromValues(-98, 70, 160),
+      vec3.fromValues(-14, 1, 3)
     );
   }
 
@@ -151,6 +156,7 @@ export class MyScene extends CGFscene {
     this.setAmbient(1.0, 1.0, 1.0, 1.0);
     this.setDiffuse(0.5, 0.5, 0.5, 1.0);
     this.setSpecular(0.5, 0.5, 0.5, 1.0);
+    this.setEmission(0.0, 0.0, 0.0, 1.0);
     this.setShininess(10.0);
   }
   
@@ -167,10 +173,10 @@ export class MyScene extends CGFscene {
 
     this.lights[0].update();
 
+    this.setDefaultAppearance();
+
     // Draw axis
     this.axis.display();
-
-    this.setDefaultAppearance();
     
     // Draw Skysphere
     this.plane.display();
@@ -187,12 +193,34 @@ export class MyScene extends CGFscene {
     // Draw Forest
     this.pushMatrix();
     
-    this.translate(30, 0, 30);
-    this.forest.display();
+      this.translate(30, 0, 30);
+      this.forest.display();
 
     this.popMatrix();
     
     // Draw Helicopter
     this.myHeli.display();
+
+    // Draw Fire
+    this.pushMatrix();
+
+      this.translate(30, 0, 30);
+      this.myFire.display();
+    
+    this.popMatrix();
+
+    // Draw Lake
+    this.pushMatrix();
+    
+      this.translate(-50,0.1,50);
+      this.scale(30, 30, 30);
+      this.rotate(-Math.PI/2, 1, 0, 0);
+      this.myLake.display();
+    
+    this.popMatrix();
+
+    console.log("camera target: ", this.camera.target);
+        console.log("camera position: ", this.camera.position);
+
   }
 }
