@@ -20,6 +20,7 @@ export class MyBuilding extends CGFobject {
         this.windowText = windowText;
         this.color = color;
         this.unitCube = new MyUnitCube(scene);
+        // TODO: Create a generic Textured Plane class
         this.window = new MyWindow(scene, windowText);
         this.sign = new MySign(scene);
         this.door = new MyDoor(scene);
@@ -69,6 +70,7 @@ export class MyBuilding extends CGFobject {
         this.scene.rotate(-90*(Math.PI/180), 1, 0, 0);
         this.scene.scale(main_building_width,main_building_width,0);
         this.heliportMaterial.apply();
+        // TODO: Make the heliport texture circular
         this.quad.display();
         
         this.scene.popMatrix();

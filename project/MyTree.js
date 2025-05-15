@@ -30,6 +30,8 @@ export class MyTree extends CGFobject {
     }
 
     initTexture() {
+        // TODO: Make it so the texture is not repeated
+
         // Create wood material
         this.coneMaterial = new CGFappearance(this.scene);
         this.coneMaterial.loadTexture("textures/wood.jpg");

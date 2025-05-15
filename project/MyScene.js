@@ -172,25 +172,27 @@ export class MyScene extends CGFscene {
 
     this.setDefaultAppearance();
     
-    
+    // Draw Skysphere
     this.plane.display();
     this.panorama.display();
 
+    // Draw Building
     this.pushMatrix();
     
     this.translate(-40, 0, -20);
-
     this.building.display();
 
     this.popMatrix();
 
+    // Draw Forest
     this.pushMatrix();
     
     this.translate(30, 0, 30);
     this.forest.display();
 
     this.popMatrix();
-  
+    
+    // Draw Helicopter
     this.myHeli.display();
   }
 }
