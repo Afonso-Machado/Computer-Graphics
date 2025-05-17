@@ -20,30 +20,30 @@ export class MyFire extends CGFobject {
     }
 
     initAngles(){
-        for (let i = 0; i < 20; i++) {
+        for (let i = 0; i < 30; i++) {
             this.angles[i] = Math.floor(Math.random() * 181); 
         }
     }
 
     initSize(){
-        for (let i = 0; i < 20; i++) {
+        for (let i = 0; i < 30; i++) {
             this.sizes[i] = Math.floor(Math.random() * 11) + 10; 
         }
     }
 
     initPositions(){
-        for (let i = 0; i < 20; i++) {
+        for (let i = 0; i < 30; i++) {
 
             this.positions[i] = {
-                x: Math.floor(Math.random() * 11),  
+                x: Math.floor(Math.random() * 16),  
                 y: 0,  
-                z: Math.floor(Math.random() * 11)    
+                z: Math.floor(Math.random() * 16)    
             };
         }
     }
 
     display(){
-        for (let i = 0; i < 20; i++) {
+        for (let i = 0; i < 30; i++) {
           
             this.scene.pushMatrix();
                 

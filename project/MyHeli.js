@@ -1,4 +1,4 @@
-import { CGFobject, CGFappearance, CGFtexture } from '../lib/CGF.js';
+import { CGFobject, CGFappearance } from '../lib/CGF.js';
 import { MyCylinder } from './MyCylinder.js';
 import { MyUnitCube } from './MyUnitCube.js';
 import { MyCabin } from './MyCabin.js';
@@ -7,6 +7,8 @@ import { TopHeli } from './TopHeli.js';
 import { MyPrism } from './MyPrism.js';
 import { MyQuad } from './MyQuad.js';
 import { MyBucket } from './MyBucket.js';
+import { MyLake } from './MyLake.js';
+import { MySphere } from './MySphere.js';
 
 /**
  * MyHeli - Class representing a helicopter with animated parts
@@ -37,9 +39,7 @@ export class MyHeli extends CGFobject {
 
         // Lake Related
         this.isWaterBucketEmpty = true;
-        this.lakePosX = null;
-        this.lakePosY = null;
-        this.lakePosZ = null;
+        this.loadingTime = 0;
         
         // Flight Related
         this.state = "INITIAL";
@@ -57,6 +57,9 @@ export class MyHeli extends CGFobject {
         this.propreler = new MyQuad(this.scene);
         this.rotor = new MyPrism(this.scene, 6, 1);
         this.bucket = new MyBucket(this.scene,8,1);
+        this.water = new MyLake(this.scene, 8);
+        this.fallingWater = new MySphere(this.scene, 15, 15);
+        this.fallingWaterPos = 0;
         
         this.initTexture();
     }
@@ -75,13 +78,13 @@ export class MyHeli extends CGFobject {
         this.proprelerMaterial = new CGFappearance(this.scene);
         this.proprelerMaterial.setAmbient(0,0,0, 1);
         this.proprelerMaterial.setDiffuse(0,0,0, 1);
-    }
 
-    setLakePosition(lakePosX, lakePosY, lakePosZ) {
-        this.lakePosX = lakePosX;
-        this.lakePosY = lakePosY;
-        this.lakePosZ = lakePosZ;
-    };
+        // TODO: Find better texture for wwater drop sphere
+        this.waterMaterial = new CGFappearance(this.scene);
+        this.waterMaterial.loadTexture("textures/water.jpg");
+        this.waterMaterial.setTextureWrap('REPEAT', 'REPEAT');
+        this.waterMaterial.setEmission(0.8, 0.8, 0.8, 1);
+    }
 
     updatePosition(t) {
         
@@ -173,15 +176,37 @@ export class MyHeli extends CGFobject {
                     this.state = "INITIAL";
                 }
                 break;
+            case "FILLING_WATER":
+                const cableLength = 13.5;
+                
+                // Bucket has reached the lake
+                if (this.pos_y - cableLength <= 0.1) {
+                    this.pos_y = cableLength;
+                    this.velocity[1] = 0;
+                    this.state = "INITIAL";
+                    this.isWaterBucketEmpty = false;
+                }
+
+                break;
+            case "DROPPING_WATER":
+                this.isWaterBucketEmpty = true;
+
+                if (this.fallingWaterPos > 0) {
+                    this.fallingWaterPos -= 1;
+                    return;
+                }
+
+                this.state = "FLIGHT";
+                this.scene.clearFire();
+
+                break;
         }
 
     }
 
-    isOverLake() {
-        const lakeRadius = 0.1;
-
-        return this.pos_x >= (this.lakePosX - lakeRadius) && this.pos_x <= (this.lakePosX + lakeRadius) &&
-            this.pos_z >= (this.lakePosZ - lakeRadius) && this.pos_z <= (this.lakePosZ + lakeRadius);
+    isOverObject(pos_x, pos_z, radius) {
+        return this.pos_x >= (pos_x - radius) && this.pos_x <= (pos_x + radius) &&
+            this.pos_z >= (pos_z - radius) && this.pos_z <= (pos_z + radius);
     }
 
     angleBetweenVectorAndAngle(vx, vy, angleDeg) {
@@ -262,6 +287,9 @@ export class MyHeli extends CGFobject {
         this.bucketOn = false;
         this.bucketHeight = 0;
         this.bucketDescending = false;
+        this.isWaterBucketEmpty = true;
+
+        this.scene.resetFire();
     }
 
     takeOff() {
@@ -275,13 +303,25 @@ export class MyHeli extends CGFobject {
         this.bucketOn = false;
         this.velocity[1] = -30;
         this.state = "LANDING";
-        
     }
 
     backToBase() {
         this.velocity = [0, 0, 0];
         this.state = "RETURNING_TO_BASE";
         this.rotation_z = 0;
+    }
+    
+    fillWater() {
+        this.state = "FILLING_WATER";
+        this.velocity[1] = -30;
+    }
+
+    dropWater() {
+        this.state = "DROPPING_WATER";
+        const cableLength = 13.5;
+        const bucketHeight = 3;
+        
+        this.fallingWaterPos = this.pos_y - cableLength - bucketHeight;
     }
 
     inclineHeli(degrees){
@@ -308,6 +348,16 @@ export class MyHeli extends CGFobject {
             if (this.bucketHeight <= 0) {
                 this.bucketHeight = 0;
             }
+        }
+        
+        if(this.state == "DROPPING_WATER") {
+        // Draw falling water
+        this.scene.pushMatrix();
+            this.scene.translate(this.pos_x, this.fallingWaterPos, this.pos_z);
+            this.scene.scale(1.5,1.5,1.5);
+            this.waterMaterial.apply();
+            this.fallingWater.display();
+        this.scene.popMatrix();
         }
 
         this.scene.pushMatrix();
@@ -371,6 +421,19 @@ export class MyHeli extends CGFobject {
             this.scene.scale(0.02,0.02,this.bucketHeight);
             this.bodyMaterial.apply();
             this.MyCylinder.display();
+        this.scene.popMatrix();
+    }
+
+    
+
+    
+    if(!this.isWaterBucketEmpty) {
+            
+        this.scene.pushMatrix();
+            this.scene.translate(0, -0.5 - this.bucketHeight - 0.1, 0);
+            this.scene.rotate(-Math.PI/2, 1, 0, 0);
+            this.scene.scale(0.5,0.5,1);
+            this.water.display();
         this.scene.popMatrix();
     }
         // Top of the helicopter

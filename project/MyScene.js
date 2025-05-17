@@ -35,11 +35,10 @@ export class MyScene extends CGFscene {
     this.setUpdatePeriod(50);
 
     // Textures
-
     this.panoramaTexture = new CGFtexture(this, "textures/panorama.jpg");
 
-    //Initialize scene objects
 
+    //Initialize scene objects
     this.axis = new CGFaxis(this, 20, 1);
     this.plane = new MyPlane(this, 64);
     this.panorama = new MyPanorama(this, this.panoramaTexture);
@@ -47,14 +46,15 @@ export class MyScene extends CGFscene {
     this.building = new MyBuilding(this, 60, 4, 2, "textures/window.jpg", [0.8,0,0,0]);
     // Forest parameters: n_linhas, n_col
     this.forest = new MyForest(this, 2, 5);
-
-    this.myHeli = new MyHeli(this, -40, this.building.floor_height * this.building.nFloors + 2.4, -20, 0, [0,0,0]);
-    this.myHeli.setLakePosition(1000, 1000, 1000);
-
     this.myFire = new MyFire(this);
-    this.myLake = new MyLake(this,40);
-
-    // Objects connected to MyInterface
+    this.firePos = [30, 0, 30];
+    this.isFireBurning = true;
+    this.myLake = new MyLake(this, 40);
+    this.lakePos = [-50, 0.1, 50];
+    this.lakeRadius = 30;
+    this.myHeli = new MyHeli(this, -40, this.building.floor_height * this.building.nFloors + 2.4, -20, 0, [0,0,0]);
+    
+    // Objects/Variables connected to MyInterface
     this.speedFactor = 1;
   }
 
@@ -135,9 +135,25 @@ export class MyScene extends CGFscene {
       text += " L ";
       keysPressed = true;
 
-      if (this.myHeli.isWaterBucketEmpty && !this.myHeli.isOverLake())
+      if (this.myHeli.isWaterBucketEmpty && !this.myHeli.isOverObject(this.lakePos[0], this.lakePos[2], this.lakeRadius)) {
         this.myHeli.backToBase();
-        
+      }
+      
+      const heliSpeed = Math.hypot(this.myHeli.velocity[0], this.myHeli.velocity[2]);
+
+      if (this.myHeli.isWaterBucketEmpty && this.myHeli.isOverObject(this.lakePos[0], this.lakePos[2], this.lakeRadius) && heliSpeed === 0) {
+        this.myHeli.fillWater();
+      }
+    }
+
+    if (this.gui.isKeyPressed("KeyO")) {
+      text += " O ";
+      keysPressed = true;
+
+      const heliSpeed = Math.hypot(this.myHeli.velocity[0], this.myHeli.velocity[2]);
+
+      if (!this.myHeli.isWaterBucketEmpty && heliSpeed === 0 && this.myHeli.isOverObject(this.firePos[0] + 15/2, this.firePos[2] + 15/2, 10))
+        this.myHeli.dropWater();
     }
 
     if (keysPressed)
@@ -158,6 +174,14 @@ export class MyScene extends CGFscene {
     this.setSpecular(0.5, 0.5, 0.5, 1.0);
     this.setEmission(0.0, 0.0, 0.0, 1.0);
     this.setShininess(10.0);
+  }
+
+  clearFire() {
+    this.isFireBurning = false;
+  }
+
+  resetFire() {
+    this.isFireBurning = true;
   }
   
   display() {
@@ -202,25 +226,24 @@ export class MyScene extends CGFscene {
     this.myHeli.display();
 
     // Draw Fire
-    this.pushMatrix();
+    if (this.isFireBurning) {
+      this.pushMatrix();
 
-      this.translate(30, 0, 30);
-      this.myFire.display();
-    
-    this.popMatrix();
+        this.translate(this.firePos[0], this.firePos[1], this.firePos[2]);
+        this.myFire.display();
+      
+      this.popMatrix();
+    }
 
     // Draw Lake
     this.pushMatrix();
     
-      this.translate(-50,0.1,50);
-      this.scale(30, 30, 30);
+      this.translate(this.lakePos[0], this.lakePos[1], this.lakePos[2]);
+      this.scale(this.lakeRadius, this.lakeRadius, this.lakeRadius);
       this.rotate(-Math.PI/2, 1, 0, 0);
       this.myLake.display();
     
     this.popMatrix();
-
-    console.log("camera target: ", this.camera.target);
-        console.log("camera position: ", this.camera.position);
 
   }
 }
