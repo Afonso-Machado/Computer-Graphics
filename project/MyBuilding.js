@@ -43,6 +43,8 @@ export class MyBuilding extends CGFobject {
         this.heliportMaterial.setTextureWrap('REPEAT', 'REPEAT');
 
         this.signalBeaconMaterial = new CGFappearance(this.scene);
+
+
     }
 
     display(){
@@ -74,19 +76,48 @@ export class MyBuilding extends CGFobject {
         this.scene.translate(0, (this.nFloors * this.floor_height) + 0.1, 0);
         this.scene.rotate(-90*(Math.PI/180), 1, 0, 0);
         this.scene.scale(main_building_width,main_building_width,0);
+        if(this.scene.up){
         this.heliportMaterial.apply();
-        // TODO: Make the heliport texture circular
+        this.scene.heliportUpTexture.bind(1);
+
+        this.scene.setActiveShader(this.scene.shaders[this.scene.HELIPORT_SHADER]);
+        }
+        else if(this.scene.down){
+            this.heliportMaterial.apply();
+            this.scene.heliportDownTexture.bind(1);
+        this.scene.setActiveShader(this.scene.shaders[this.scene.HELIPORT_SHADER]);
+        }
+        else this.heliportMaterial.apply();
         this.quad.display();
+        this.scene.setActiveShader(this.scene.defaultShader);
+
         
         this.scene.popMatrix();
 
+        
+
         if(this.heliInManoeuvre){
-            this.signalBeaconMaterial.setEmission(1,1,1,1);
+
+            this.signalBeaconBaseBrightness = 0.6; 
+            this.signalBeaconPulseAmplitude = 0.3; 
+            this.signalBeaconPulseFrequency = 2;
+
+            const time = this.scene.time || 0; 
+            const pulseValue = this.signalBeaconBaseBrightness + 
+                       this.signalBeaconPulseAmplitude * 
+                       Math.sin(time * Math.PI * this.signalBeaconPulseFrequency);
+
+            
+            
+            this.signalBeaconMaterial.setEmission(pulseValue, pulseValue * 0.6, 0, 1);
             this.signalBeaconMaterial.apply();
         }
         else{
-            this.buildingMaterial.apply();
+            this.signalBeaconMaterial.setEmission(0.2, 0.12, 0, 1);
+            this.signalBeaconMaterial.apply();
         }
+
+
         // Signal Beacon
         this.scene.pushMatrix();
 

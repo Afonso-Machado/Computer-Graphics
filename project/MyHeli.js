@@ -293,7 +293,7 @@ export class MyHeli extends CGFobject {
     }
 
     takeOff() {
-        this.velocity[1] = 30;
+        this.velocity[1] = 5;
         this.state = "TAKING_OFF";
 
         this.proprelerOn = true;
@@ -301,7 +301,7 @@ export class MyHeli extends CGFobject {
 
     landing() {
         this.bucketOn = false;
-        this.velocity[1] = -30;
+        this.velocity[1] = -5;
         this.state = "LANDING";
     }
 
