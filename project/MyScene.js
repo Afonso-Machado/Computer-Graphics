@@ -1,4 +1,4 @@
-import {CGFscene, CGFcamera, CGFaxis, CGFtexture} from "../lib/CGF.js";
+import {CGFscene, CGFcamera, CGFaxis, CGFtexture, CGFshader} from "../lib/CGF.js";
 import {MyPlane} from "./MyPlane.js";
 import {MyPanorama} from "./MyPanorama.js";
 import {MyBuilding} from "./MyBuilding.js";
@@ -32,11 +32,23 @@ export class MyScene extends CGFscene {
 
     this.enableTextures(true);
 
+    // Animation
     this.setUpdatePeriod(50);
 
     // Textures
     this.panoramaTexture = new CGFtexture(this, "textures/panorama.jpg");
 
+    // Shaders Initialization
+    this.FIRE_SHADER = 0;
+
+    this.shaders = [
+      new CGFshader(this.gl, "shaders/fire.vert", "shaders/fire.frag")
+    ];
+
+    // Shaders Parameters
+    this.shaders[this.FIRE_SHADER].setUniformsValues({ 
+      timeFactor: 0
+    });
 
     //Initialize scene objects
     this.axis = new CGFaxis(this, 20, 1);
@@ -46,7 +58,7 @@ export class MyScene extends CGFscene {
     this.building = new MyBuilding(this, 60, 4, 2, "textures/window.jpg", [0.8,0,0,0]);
     // Forest parameters: n_linhas, n_col
     this.forest = new MyForest(this, 2, 5);
-    this.myFire = new MyFire(this);
+    this.myFire = new MyFire(this, 15);
     this.firePos = [30, 0, 30];
     this.isFireBurning = true;
     this.myLake = new MyLake(this, 40);
@@ -166,6 +178,9 @@ export class MyScene extends CGFscene {
 
     // Update helicopter position
     this.myHeli.updatePosition(t);
+
+    // Update Shader time factor
+    this.shaders[this.FIRE_SHADER].setUniformsValues({ timeFactor: t / 100 % 100 });
   }
 
   setDefaultAppearance() {
@@ -227,12 +242,14 @@ export class MyScene extends CGFscene {
 
     // Draw Fire
     if (this.isFireBurning) {
+      this.setActiveShader(this.shaders[this.FIRE_SHADER]);
       this.pushMatrix();
 
         this.translate(this.firePos[0], this.firePos[1], this.firePos[2]);
         this.myFire.display();
       
       this.popMatrix();
+      this.setActiveShader(this.defaultShader);
     }
 
     // Draw Lake
