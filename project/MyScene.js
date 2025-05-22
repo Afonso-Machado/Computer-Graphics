@@ -37,18 +37,25 @@ export class MyScene extends CGFscene {
 
     // Textures
     this.panoramaTexture = new CGFtexture(this, "textures/panorama.jpg");
+    this.heliportUpTexture = new CGFtexture(this, "textures/heliportUp.jpg");
+    this.heliportDownTexture = new CGFtexture(this, "textures/heliportDown.jpg");
 
     // Shaders Initialization
     this.FIRE_SHADER = 0;
+    this.HELIPORT_UP_SHADER = 1;
+    this.HELIPORT_DOWN_SHADER = 2;
 
     this.shaders = [
-      new CGFshader(this.gl, "shaders/fire.vert", "shaders/fire.frag")
+      new CGFshader(this.gl, "shaders/fire.vert", "shaders/fire.frag"),
+      new CGFshader(this.gl, "shaders/heliportUp.vert", "shaders/heliportUp.frag"),
+      new CGFshader(this.gl, "shaders/heliportDown.vert", "shaders/heliportDown.frag"),
     ];
 
     // Shaders Parameters
-    this.shaders[this.FIRE_SHADER].setUniformsValues({ 
-      timeFactor: 0
-    });
+    this.shaders[this.FIRE_SHADER].setUniformsValues({  timeFactor: 0 });
+    this.shaders[this.HELIPORT_UP_SHADER].setUniformsValues({  timeFactor: 0 });
+    this.shaders[this.HELIPORT_DOWN_SHADER].setUniformsValues({  timeFactor: 0 });
+    
 
     //Initialize scene objects
     this.axis = new CGFaxis(this, 20, 1);
@@ -64,6 +71,7 @@ export class MyScene extends CGFscene {
     this.myLake = new MyLake(this, 40);
     this.lakePos = [-50, 0.1, 50];
     this.lakeRadius = 30;
+
     this.myHeli = new MyHeli(this, -40, this.building.floor_height * this.building.nFloors + 2.4, -20, 0, [0,0,0]);
     
     // Objects/Variables connected to MyInterface
@@ -133,6 +141,7 @@ export class MyScene extends CGFscene {
       keysPressed = true;
 
       this.myHeli.resetPosition();
+      this.building.heliInManoeuvre = false;
     }
 
     if (this.gui.isKeyPressed("KeyP")) {
@@ -140,6 +149,7 @@ export class MyScene extends CGFscene {
       keysPressed = true;
       
       if (this.myHeli.state == "INITIAL")
+        this.building.heliInManoeuvre = true;
         this.myHeli.takeOff();
     }
 
@@ -181,6 +191,8 @@ export class MyScene extends CGFscene {
 
     // Update Shader time factor
     this.shaders[this.FIRE_SHADER].setUniformsValues({ timeFactor: t / 100 % 100 });
+    this.shaders[this.HELIPORT_UP_SHADER].setUniformsValues({ timeFactor: t / 100 % 100 });
+    this.shaders[this.HELIPORT_DOWN_SHADER].setUniformsValues({ timeFactor: t / 100 % 100 });
   }
 
   setDefaultAppearance() {
@@ -225,6 +237,15 @@ export class MyScene extends CGFscene {
     this.pushMatrix();
     
     this.translate(-40, 0, -20);
+
+    if(this.myHeli.state === "FLIGHT" || this.myHeli.state === "INITIAL") {
+      this.building.heliInManoeuvre = false;
+    }
+
+    if(this.myHeli.state === "LANDING") {
+      this.building.heliInManoeuvre = true;
+    }
+    
     this.building.display();
 
     this.popMatrix();

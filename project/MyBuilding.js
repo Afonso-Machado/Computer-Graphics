@@ -4,6 +4,7 @@ import {MyWindow} from './MyWindow.js';
 import {MySign} from './MySign.js';  
 import {MyDoor} from './MyDoor.js';
 import {MyQuad} from './MyQuad.js';
+import {MyCylinder} from './MyCylinder.js';
 
 /**
  * MyBuilding
@@ -20,11 +21,13 @@ export class MyBuilding extends CGFobject {
         this.windowText = windowText;
         this.color = color;
         this.unitCube = new MyUnitCube(scene);
+        this.heliInManoeuvre = false;
         // TODO: Create a generic Textured Plane class
         this.window = new MyWindow(scene, windowText);
         this.sign = new MySign(scene);
         this.door = new MyDoor(scene);
         this.quad = new MyQuad(scene);
+        this.signalBeacon = new MyCylinder(scene, 10,3);
         this.initTexture();
     }
 
@@ -38,6 +41,8 @@ export class MyBuilding extends CGFobject {
         this.heliportMaterial.setEmission(1,1,1,1);
         this.heliportMaterial.loadTexture("textures/Heliport.png");
         this.heliportMaterial.setTextureWrap('REPEAT', 'REPEAT');
+
+        this.signalBeaconMaterial = new CGFappearance(this.scene);
     }
 
     display(){
@@ -73,6 +78,50 @@ export class MyBuilding extends CGFobject {
         // TODO: Make the heliport texture circular
         this.quad.display();
         
+        this.scene.popMatrix();
+
+        if(this.heliInManoeuvre){
+            this.signalBeaconMaterial.setEmission(1,1,1,1);
+            this.signalBeaconMaterial.apply();
+        }
+        else{
+            this.buildingMaterial.apply();
+        }
+        // Signal Beacon
+        this.scene.pushMatrix();
+
+        this.scene.translate(-main_building_width/2 + 1.5, (this.nFloors * this.floor_height) + 0.1, -main_building_width/2 + 1.5);
+        this.scene.rotate(-90*(Math.PI/180), 1, 0, 0);
+        this.scene.scale(0.5,0.5,1);
+        this.signalBeacon.display();
+        this.scene.popMatrix();
+
+        // Signal Beacon
+        this.scene.pushMatrix();
+
+        this.scene.translate(-main_building_width/2 + 1.5, (this.nFloors * this.floor_height) + 0.1, main_building_width/2 - 1.5);
+        this.scene.rotate(-90*(Math.PI/180), 1, 0, 0);
+        this.scene.scale(0.5,0.5,1);
+        this.signalBeacon.display();
+        this.scene.popMatrix();
+
+
+        // Signal Beacon
+        this.scene.pushMatrix();
+
+        this.scene.translate(main_building_width/2 - 1.5, (this.nFloors * this.floor_height) + 0.1, main_building_width/2 - 1.5);
+        this.scene.rotate(-90*(Math.PI/180), 1, 0, 0);
+        this.scene.scale(0.5,0.5,1);
+        this.signalBeacon.display();
+        this.scene.popMatrix();
+
+        // Signal Beacon
+        this.scene.pushMatrix();
+
+        this.scene.translate(main_building_width/2 - 1.5, (this.nFloors * this.floor_height) + 0.1, -main_building_width/2 + 1.5);
+        this.scene.rotate(-90*(Math.PI/180), 1, 0, 0);
+        this.scene.scale(0.5,0.5,1);
+        this.signalBeacon.display();
         this.scene.popMatrix();
         
         // Main Building - Windows

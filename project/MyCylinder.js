@@ -51,6 +51,63 @@ export class MyCylinder extends CGFobject {
             }
         }
 
+        // Store the index of the first vertex of the caps
+    const capStartIndex = this.vertices.length/3;
+    
+    // Add center vertices for bottom and top caps
+    this.vertices.push(0, 0, 0); // Bottom center
+    this.normals.push(0, 0, -1);
+    
+    this.vertices.push(0, 0, 1); // Top center
+    this.normals.push(0, 0, 1);
+    
+    // Add vertices for the caps perimeter
+    ang = 0;
+    for (var i = 0; i < this.slices; i++) {
+        // Bottom cap perimeter
+        this.vertices.push(Math.cos(ang), Math.sin(ang), 0);
+        this.normals.push(0, 0, -1);
+        
+        // Top cap perimeter
+        this.vertices.push(Math.cos(ang), Math.sin(ang), 1);
+        this.normals.push(0, 0, 1);
+        
+        ang += alphaAng;
+    }
+    
+    // Bottom cap indices
+    for (var i = 0; i < this.slices; i++) {
+        if (i < this.slices - 1) {
+            this.indices.push(
+                capStartIndex,
+                capStartIndex + 2 + i*2,
+                capStartIndex + 2 + (i+1)*2
+            );
+        } else {
+            this.indices.push(
+                capStartIndex,
+                capStartIndex + 2 + i*2,
+                capStartIndex + 2
+            );
+        }
+    }
+
+    // Top cap indices
+for (var i = 0; i < this.slices; i++) {
+    if (i < this.slices - 1) {
+        this.indices.push(
+            capStartIndex + 1,
+            capStartIndex + 2 + i*2 + 1,
+            capStartIndex + 2 + (i+1)*2 + 1
+        );
+    } else {
+        this.indices.push(
+            capStartIndex + 1,
+            capStartIndex + 2 + i*2 + 1,
+            capStartIndex + 2 + 1
+        );
+    }
+}
 
         //The defined indices (and corresponding vertices)
         //will be read in groups of three to draw triangles
