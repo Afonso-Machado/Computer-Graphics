@@ -254,7 +254,7 @@ export class MyScene extends CGFscene {
       this.building.heliInManoeuvre = true;
       this.down = true;
     }
-  if(this.myHeli.state === "TAKING_OFF") {
+  if(this.myHeli.state === "TAKING_OFF" &&  this.myHeli.isWaterBucketEmpty) {
       this.up = true;
     }
     
