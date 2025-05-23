@@ -180,7 +180,7 @@ export class MyHeli extends CGFobject {
                 const cableLength = 13.5;
                 
                 // Bucket has reached the lake
-                if (this.pos_y - cableLength <= 0.1) {
+                if (this.pos_y - cableLength <= 0.2) {
                     this.pos_y = cableLength;
                     this.velocity[1] = 0;
                     this.state = "INITIAL";

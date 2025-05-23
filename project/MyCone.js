@@ -7,7 +7,7 @@ import {CGFobject, CGFappearance} from '../lib/CGF.js';
  * @param slices - number of divisions around the Y axis
 */
 export class MyCone extends CGFobject {
-    constructor(scene, slices, texture) {
+    constructor(scene, slices) {
         super(scene);
         
         this.slices = slices;
@@ -44,6 +44,7 @@ export class MyCone extends CGFobject {
             this.texCoords.push((1/(this.slices)) * i, 0);
             this.normals.push(0,1,0);
         }
+        
 
         this.primitiveType = this.scene.gl.TRIANGLES;
         this.initGLBuffers();

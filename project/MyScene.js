@@ -6,6 +6,7 @@ import {MyForest} from "./MyForest.js";
 import {MyHeli} from "./MyHeli.js";
 import {MyFire} from "./MyFire.js";
 import {MyLake} from "./MyLake.js";
+import {MyDirt} from "./MyDirt.js";
 
 /**
  * MyScene
@@ -68,7 +69,8 @@ export class MyScene extends CGFscene {
     this.firePos = [30, 0, 30];
     this.isFireBurning = true;
     this.myLake = new MyLake(this, 40);
-    this.lakePos = [-50, 0.1, 50];
+    this.dirt = new MyDirt(this, 40);
+    this.lakePos = [-50, 0.2, 50];
     this.lakeRadius = 30;
     this.up = false
     this.down = false;
@@ -284,6 +286,15 @@ export class MyScene extends CGFscene {
       this.popMatrix();
       this.setActiveShader(this.defaultShader);
     }
+    // Draw Dirt
+    this.pushMatrix();
+    
+      this.translate(this.lakePos[0], 0.1, this.lakePos[2]);
+      this.scale(this.lakeRadius + 2, this.lakeRadius + 2, this.lakeRadius + 2);
+      this.rotate(-Math.PI/2, 1, 0, 0);
+      this.dirt.display();
+    
+    this.popMatrix();
 
     // Draw Lake
     this.pushMatrix();
