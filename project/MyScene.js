@@ -7,6 +7,9 @@ import {MyHeli} from "./MyHeli.js";
 import {MyFire} from "./MyFire.js";
 import {MyLake} from "./MyLake.js";
 import {MyDirt} from "./MyDirt.js";
+import { MySmoke } from "./MySmoke.js";
+import {MyBurnedPatch} from "./MyBurnedPatch.js";
+
 
 /**
  * MyScene
@@ -40,6 +43,7 @@ export class MyScene extends CGFscene {
     this.panoramaTexture = new CGFtexture(this, "textures/panorama.jpg");
     this.heliportUpTexture = new CGFtexture(this, "textures/heliportUp.jpeg");
     this.heliportDownTexture = new CGFtexture(this, "textures/heliportDown.png");
+    this.brunedGroundTexture = new CGFtexture(this, "textures/burned.jpg");
 
     // Shaders Initialization
     this.FIRE_SHADER = 0;
@@ -76,6 +80,12 @@ export class MyScene extends CGFscene {
     this.down = false;
     this.time = 0;
 
+
+    this.mySmoke = new MySmoke(this);
+    this.burnedPatch = new MyBurnedPatch(this);
+    
+
+
     this.myHeli = new MyHeli(this, -40, this.building.floor_height * this.building.nFloors + 2.4, -20, 0, [0,0,0]);
     
     // Objects/Variables connected to MyInterface
@@ -88,6 +98,49 @@ export class MyScene extends CGFscene {
     this.lights[0].enable();
     this.lights[0].update();
   }
+
+//review this function
+billboard() {
+  // Makes the current matrix transform face the camera
+  const cameraPos = this.camera.position;
+  const modelViewMatrix = this.activeMatrix;
+  
+  // Extract the translation part of the matrix
+  const position = vec3.fromValues(
+    modelViewMatrix[12],
+    modelViewMatrix[13],
+    modelViewMatrix[14]
+  );
+  
+  // Calculate the direction from object to camera
+  const lookDir = vec3.create();
+  vec3.subtract(lookDir, cameraPos, position);
+  vec3.normalize(lookDir, lookDir);
+  
+  // Calculate the right vector (cross product of up and look direction)
+  const up = vec3.fromValues(0, 1, 0);
+  const right = vec3.create();
+  vec3.cross(right, up, lookDir);
+  vec3.normalize(right, right);
+  
+  // Recalculate up vector to ensure orthogonality
+  const newUp = vec3.create();
+  vec3.cross(newUp, lookDir, right);
+  vec3.normalize(newUp, newUp);
+  
+  // Set rotation part of the matrix
+  modelViewMatrix[0] = right[0];
+  modelViewMatrix[1] = right[1];
+  modelViewMatrix[2] = right[2];
+  
+  modelViewMatrix[4] = newUp[0];
+  modelViewMatrix[5] = newUp[1];
+  modelViewMatrix[6] = newUp[2];
+  
+  modelViewMatrix[8] = lookDir[0];
+  modelViewMatrix[9] = lookDir[1];
+  modelViewMatrix[10] = lookDir[2];
+}
 
   initCameras() {
     this.camera = new CGFcamera(
@@ -196,6 +249,8 @@ export class MyScene extends CGFscene {
     // Update helicopter position
     this.myHeli.updatePosition(t);
 
+    this.mySmoke.update(t);
+
     // Update Shader time factor
     this.shaders[this.FIRE_SHADER].setUniformsValues({ timeFactor: t / 100 % 100 });
     this.shaders[this.HELIPORT_SHADER].setUniformsValues({ timeFactor: t / 400 % 100 });
@@ -211,10 +266,13 @@ export class MyScene extends CGFscene {
 
   clearFire() {
     this.isFireBurning = false;
+    this.mySmoke.stopGenerating = true;
   }
 
   resetFire() {
     this.isFireBurning = true;
+    this.mySmoke.stopGenerating = false; 
+    this.mySmoke.initParticles();
   }
   
   display() {
@@ -305,6 +363,29 @@ export class MyScene extends CGFscene {
       this.myLake.display();
     
     this.popMatrix();
+
+    this.pushMatrix();
+    
+      this.translate(this.firePos[0] + 7.5, 0, this.firePos[2] + 7.5);
+      this.mySmoke.display();
+    
+    this.popMatrix();
+
+    if(!this.isFireBurning) {
+      this.pushMatrix();
+    
+      
+      this.translate(this.firePos[0] + 7.5, 0.1, this.firePos[2] + 7.5);
+      this.scale(25, 25, 25);
+      this.rotate(-Math.PI/2, 1, 0, 0);
+      this.burnedPatch.display();
+    
+    this.popMatrix();
+      
+    }
+    
+
+    
 
   }
 }

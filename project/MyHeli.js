@@ -9,6 +9,7 @@ import { MyQuad } from './MyQuad.js';
 import { MyBucket } from './MyBucket.js';
 import { MyLake } from './MyLake.js';
 import { MySphere } from './MySphere.js';
+import { MyWaterDropelet } from './MyWaterDropelet.js';
 
 /**
  * MyHeli - Class representing a helicopter with animated parts
@@ -58,8 +59,14 @@ export class MyHeli extends CGFobject {
         this.rotor = new MyPrism(this.scene, 6, 1);
         this.bucket = new MyBucket(this.scene,8,1);
         this.water = new MyLake(this.scene, 8);
-        this.fallingWater = new MySphere(this.scene, 15, 15);
-        this.fallingWaterPos = 0;
+        
+
+        // Water droplets management
+        this.waterDroplets = []; 
+        this.lastDropletTime = 0;
+        this.droppingWater = false;
+        this.dropDuration = 3000; 
+        this.dropStartTime = 0;
         
         this.initTexture();
     }
@@ -94,6 +101,8 @@ export class MyHeli extends CGFobject {
         this.pos_x += this.velocity[0] * delta_t / 1000;
         this.pos_y += this.velocity[1] * delta_t / 1000;
         this.pos_z += this.velocity[2] * delta_t / 1000;
+
+        this.updateWaterDroplets(delta_t);
         
         switch (this.state) {
             case "TAKING_OFF":
@@ -191,15 +200,14 @@ export class MyHeli extends CGFobject {
             case "DROPPING_WATER":
                 this.isWaterBucketEmpty = true;
 
-                if (this.fallingWaterPos > 0) {
-                    this.fallingWaterPos -= 1;
-                    return;
-                }
-
+            if (Date.now() - this.dropStartTime < this.dropDuration) {
+                this.generateWaterDroplets();
+            } else if (this.waterDroplets.length === 0) {
                 this.state = "FLIGHT";
                 this.scene.clearFire();
-
-                break;
+                this.droppingWater = false;
+            }
+            break;
         }
 
     }
@@ -289,11 +297,14 @@ export class MyHeli extends CGFobject {
         this.bucketDescending = false;
         this.isWaterBucketEmpty = true;
 
+        this.waterDroplets = [];
+        this.droppingWater = false;
+
         this.scene.resetFire();
     }
 
     takeOff() {
-        this.velocity[1] = 5;
+        this.velocity[1] = 30;
         this.state = "TAKING_OFF";
 
         this.proprelerOn = true;
@@ -315,13 +326,48 @@ export class MyHeli extends CGFobject {
         this.state = "FILLING_WATER";
         this.velocity[1] = -30;
     }
+    updateWaterDroplets(deltaTime) {
+    
+    this.waterDroplets = this.waterDroplets.filter(droplet => 
+        droplet.update(deltaTime));
+    }
+
+    
+    generateWaterDroplets() {
+        const now = Date.now();
+        
+        if (now - this.lastDropletTime > 20 && this.droppingWater) {
+            const cableLength = 13.5;
+            const bucketHeight = 3;
+            const dropY = this.pos_y - cableLength - bucketHeight;
+            
+            
+            const numDroplets = 8 + Math.floor(Math.random() * 7); 
+            
+            for (let i = 0; i < numDroplets; i++) {
+                
+                const offsetX = (Math.random() - 0.5) * 0.3; 
+                const offsetZ = (Math.random() - 0.5) * 0.3; 
+                
+                this.waterDroplets.push(
+                    new MyWaterDropelet(
+                        this.scene, 
+                        this.pos_x + offsetX, 
+                        dropY,
+                        this.pos_z + offsetZ
+                    )
+                );
+            }
+            
+            this.lastDropletTime = now;
+        }
+    }
 
     dropWater() {
         this.state = "DROPPING_WATER";
-        const cableLength = 13.5;
-        const bucketHeight = 3;
-        
-        this.fallingWaterPos = this.pos_y - cableLength - bucketHeight;
+        this.droppingWater = true;
+        this.dropStartTime = Date.now();
+        this.waterDroplets = [];
     }
 
     inclineHeli(degrees){
@@ -349,16 +395,9 @@ export class MyHeli extends CGFobject {
                 this.bucketHeight = 0;
             }
         }
-        
-        if(this.state == "DROPPING_WATER") {
-        // Draw falling water
-        this.scene.pushMatrix();
-            this.scene.translate(this.pos_x, this.fallingWaterPos, this.pos_z);
-            this.scene.scale(1.5,1.5,1.5);
-            this.waterMaterial.apply();
-            this.fallingWater.display();
-        this.scene.popMatrix();
-        }
+       
+        this.waterMaterial.apply();
+        this.waterDroplets.forEach(droplet => droplet.display());
 
         this.scene.pushMatrix();
         

@@ -96,7 +96,7 @@ export class MyBuilding extends CGFobject {
 
         
 
-        if(this.heliInManoeuvre){
+        if(this.heliInManoeuvre && this.scene.myHeli.isWaterBucketEmpty){
 
             this.signalBeaconBaseBrightness = 0.6; 
             this.signalBeaconPulseAmplitude = 0.3; 

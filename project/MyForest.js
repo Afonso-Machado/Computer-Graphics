@@ -19,6 +19,8 @@ export class MyForest extends CGFobject {
         // Tree creation (Done once)
         this.trees = [];
         this.offsets = [];
+        this.treePositions = [];
+
 
         for(let i = 0; i < this.n_linhas; i++){
             for(let j = 0; j < this.n_colunas; j++){
@@ -34,8 +36,14 @@ export class MyForest extends CGFobject {
                 const height = (radius* 30) / 4;
                 const color = [0.2, 0.24 + Math.random() * (0.5 - 0.24), 0.16];
 
+                // Calculate and store position
+                const x_pos = i * (this.width / this.n_linhas) + offset_x;
+                const z_pos = j * (this.height / this.n_colunas) + offset_z;
+                const position = {x: x_pos + 30, z: z_pos + 30};
+                this.treePositions.push(position);
+
                 // Storing created tree
-                let tree = new MyTree(this.scene, x_rotation, z_rotation, radius, height, color);
+                let tree = new MyTree(this.scene, x_rotation, z_rotation, radius, height, color,position);
                 this.trees.push(tree);
             }
         }
@@ -49,13 +57,17 @@ export class MyForest extends CGFobject {
                 const offset = this.offsets[j*this.n_linhas + i];
 
                 this.scene.translate(i * (this.width / this.n_linhas) + offset[0], 0, j * (this.height / this.n_colunas) + offset[1]);
-                
+                const index = j * this.n_linhas + i;
+                const position = this.treePositions[index];
                 this.trees[j*this.n_linhas + i].display();
                 this.scene.popMatrix();
             }
         }
       
     }
+
+    
+   
 
     
 }
