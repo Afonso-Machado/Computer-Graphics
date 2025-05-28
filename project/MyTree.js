@@ -73,7 +73,7 @@ export class MyTree extends CGFobject {
     this.burnedCopaMaterial = new CGFappearance(this.scene);
     this.burnedCopaMaterial.setAmbient(0.1, 0.1, 0.1, 1);
     this.burnedCopaMaterial.setDiffuse(0.2, 0.24, 0.16, 1);
-    this.burnedCopaMaterial.setTexture(this.scene.burneLeavesTexture);
+    this.burnedCopaMaterial.setTexture(this.scene.burnedLeavesTexture);
     this.burnedCopaMaterial.setTextureWrap("REPEAT", "REPEAT");
   }
 
