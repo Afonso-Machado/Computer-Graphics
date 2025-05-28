@@ -16,12 +16,10 @@ export class MyLake extends CGFobject {
   }
 
   initTexture() {
-    this.scene.waterMaterial = new CGFappearance(this.scene);
-    this.scene.waterMaterial.loadTexture("textures/water.jpg");
-    this.scene.waterMaterial.setTextureWrap("REPEAT", "REPEAT");
-    this.scene.waterMaterial.setEmission(0.8, 0.8, 0.8, 1);
-
-    this.waterTexture = new CGFtexture(this.scene, "textures/water.jpg");
+    this.waterMaterial = new CGFappearance(this.scene);
+    this.waterMaterial.setTexture(this.scene.waterTexture);
+    this.waterMaterial.setTextureWrap("REPEAT", "REPEAT");
+    this.waterMaterial.setEmission(0.8, 0.8, 0.8, 1);
   }
 
   initBuffers() {
@@ -118,7 +116,7 @@ export class MyLake extends CGFobject {
   }
 
   display() {
-    this.scene.waterMaterial.apply();
+    this.waterMaterial.apply();
 
     this.scene.pushMatrix();
     this.scene.rotate(-Math.PI / 2, 1, 0, 0);

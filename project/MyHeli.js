@@ -72,7 +72,6 @@ export class MyHeli extends CGFobject {
 
   // Initialization Methods
   initTexture() {
-    // TODO: Missing textures for the helicopter
     this.bodyMaterial = new CGFappearance(this.scene);
     this.bodyMaterial.setAmbient(1, 1, 1, 1);
     this.bodyMaterial.setDiffuse(1, 1, 1, 1);
@@ -85,9 +84,8 @@ export class MyHeli extends CGFobject {
     this.proprelerMaterial.setAmbient(0, 0, 0, 1);
     this.proprelerMaterial.setDiffuse(0, 0, 0, 1);
 
-    // TODO: Find better texture for wwater drop sphere
     this.waterMaterial = new CGFappearance(this.scene);
-    this.waterMaterial.loadTexture("textures/water.jpg");
+    this.waterMaterial.setTexture(this.scene.waterTexture);
     this.waterMaterial.setTextureWrap("REPEAT", "REPEAT");
     this.waterMaterial.setEmission(0.8, 0.8, 0.8, 1);
   }

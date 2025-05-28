@@ -27,8 +27,6 @@ export class MyTree extends CGFobject {
 
     this.position = position || { x: 0, z: 0 };
 
-    console.log("Tree position: ", this.position);
-
     this.tronco = new MyCone(scene, 20);
     this.folhas = new MyPyramid(scene, 6);
 
@@ -45,11 +43,9 @@ export class MyTree extends CGFobject {
   }
 
   initTexture() {
-    // TODO: Make it so the texture is not repeated
-
     // Create wood material
     this.coneMaterial = new CGFappearance(this.scene);
-    this.coneMaterial.loadTexture("textures/wood.jpg");
+    this.coneMaterial.setTexture(this.scene.woodTexture);
     this.coneMaterial.setTextureWrap("REPEAT", "REPEAT");
 
     this.copaMaterial = new CGFappearance(this.scene);
@@ -65,19 +61,19 @@ export class MyTree extends CGFobject {
       this.color[2],
       1
     );
-    this.copaMaterial.loadTexture("textures/leaves.jpg");
+    this.copaMaterial.setTexture(this.scene.leavesTexture);
     this.copaMaterial.setTextureWrap("REPEAT", "REPEAT");
 
     this.burnedConeMaterial = new CGFappearance(this.scene);
     this.burnedConeMaterial.setAmbient(0.1, 0.1, 0.1, 1);
     this.burnedConeMaterial.setDiffuse(0.2, 0.24, 0.16, 1);
-    this.burnedConeMaterial.loadTexture("textures/burned_wood.jpg");
+    this.burnedConeMaterial.setTexture(this.scene.burnedWoodTexture);
     this.burnedConeMaterial.setTextureWrap("REPEAT", "REPEAT");
 
     this.burnedCopaMaterial = new CGFappearance(this.scene);
     this.burnedCopaMaterial.setAmbient(0.1, 0.1, 0.1, 1);
     this.burnedCopaMaterial.setDiffuse(0.2, 0.24, 0.16, 1);
-    this.burnedCopaMaterial.loadTexture("textures/burned_leaves.jpg");
+    this.burnedCopaMaterial.setTexture(this.scene.burneLeavesTexture);
     this.burnedCopaMaterial.setTextureWrap("REPEAT", "REPEAT");
   }
 

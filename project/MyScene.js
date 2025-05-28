@@ -46,12 +46,18 @@ export class MyScene extends CGFscene {
     this.setUpdatePeriod(50);
 
     // Textures
+    this.woodTexture = new CGFtexture(this, "textures/wood.jpg");
+    this.leavesTexture = new CGFtexture(this, "textures/leaves.jpg");
+    this.burnedWoodTexture = new CGFtexture(this, "textures/burned_wood.jpg");
+    this.burnedLeavesTexture = new CGFtexture(this, "textures/burned_leaves.jpg");
+    this.waterTexture = new CGFtexture(this, "textures/water.jpg");
     this.panoramaTexture = new CGFtexture(this, "textures/panorama.jpg");
     this.heliportUpTexture = new CGFtexture(this, "textures/heliportUp.jpeg");
     this.heliportDownTexture = new CGFtexture(
       this,
       "textures/heliportDown.png"
     );
+    
 
     // Shaders Initialization
     this.FIRE_SHADER = 0;
@@ -437,7 +443,7 @@ export class MyScene extends CGFscene {
 
     this.translate(this.lakePos[0], this.lakePos[1], this.lakePos[2]);
     this.scale(this.lakeRadius, this.lakeRadius, this.lakeRadius);
-    this.myLake.waterTexture.bind(1);
+    this.waterTexture.bind(1);
     this.setActiveShader(this.shaders[this.WATER_SHADER]);
     this.myLake.display();
     this.setActiveShader(this.defaultShader);

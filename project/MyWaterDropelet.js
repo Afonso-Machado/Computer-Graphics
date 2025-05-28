@@ -4,7 +4,7 @@ import { MySphere } from "./MySphere.js";
 /**
  * MyBurnedPatch
  * @constructor
- * @param scene - Reference to MyWaterDropelet object
+ * @param scene - Reference to MyScene object
  */
 export class MyWaterDropelet extends CGFobject {
   constructor(scene, x, y, z) {
