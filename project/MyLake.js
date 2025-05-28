@@ -19,7 +19,6 @@ export class MyLake extends CGFobject {
     this.waterMaterial = new CGFappearance(this.scene);
     this.waterMaterial.setTexture(this.scene.waterTexture);
     this.waterMaterial.setTextureWrap("REPEAT", "REPEAT");
-    this.waterMaterial.setEmission(0.8, 0.8, 0.8, 1);
   }
 
   initBuffers() {

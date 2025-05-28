@@ -54,11 +54,11 @@ export class MyHeli extends CGFobject {
     this.cauda = new MyPyramid(this.scene, 7);
     this.top = new TopHeli(this.scene);
     this.MyCylinder = new MyCylinder(this.scene, 8, 1);
-    this.propreler = new MyQuad(this.scene);
+    this.propeller = new MyQuad(this.scene);
     this.rotor = new MyPrism(this.scene, 6, 1);
     this.bucket = new MyBucket(this.scene, 8, 1);
     this.water = new MyLake(this.scene, 8);
-    this.heliWindow = new MyQuad(this.scene);
+    this.sidePanel = new MyQuad(this.scene);
 
     // Water droplets management
     this.waterDroplets = [];
@@ -88,6 +88,11 @@ export class MyHeli extends CGFobject {
     this.waterMaterial.setTexture(this.scene.waterTexture);
     this.waterMaterial.setTextureWrap("REPEAT", "REPEAT");
     this.waterMaterial.setEmission(0.8, 0.8, 0.8, 1);
+
+    this.sidePanelMaterial = new CGFappearance(this.scene);
+    this.sidePanelMaterial.loadTexture("textures/bombeiros.png");
+    this.sidePanelMaterial.setTextureWrap("REPEAT", "REPEAT");
+    this.sidePanelMaterial.setAmbient(0.5, 0.5, 0.5, 1);
   }
 
   updatePosition(t) {
@@ -400,12 +405,37 @@ export class MyHeli extends CGFobject {
     this.scene.rotate((this.rotation_y - 180) * (Math.PI / 180), 0, 1, 0);
     this.scene.rotate(this.rotation_z, 0, 0, 1);
 
+    // Body display
     this.scene.pushMatrix();
     this.scene.scale(2, 1, 1);
     this.bodyMaterial.apply();
     this.body.display();
     this.scene.popMatrix();
 
+    // Side Panels display
+    this.scene.pushMatrix();
+    this.sidePanelMaterial.apply();
+    
+    this.scene.translate(0, 0, -0.505);
+    this.scene.rotate(Math.PI, 0, 1, 0);
+    this.scene.scale(2, 1, 1);
+    this.sidePanel.display();
+
+    this.scene.popMatrix();
+
+    this.scene.pushMatrix();
+    
+    this.scene.rotate(Math.PI, 0, 1, 0);
+    this.scene.translate(0, 0, -0.505);
+    this.scene.rotate(Math.PI, 0, 1, 0);
+    this.scene.scale(2, 1, 1);
+    
+    
+    this.sidePanel.display();
+
+    this.scene.popMatrix();
+
+    // Cabin display
     this.scene.pushMatrix();
     this.scene.translate(-1, -0.5, -0.5);
     this.cabinMaterial.apply();
@@ -435,7 +465,7 @@ export class MyHeli extends CGFobject {
       this.scene.scale(1, 1, 0.05);
       this.scene.translate(0, -0.5 - this.bucketHeight, 0);
       this.scene.rotate(-Math.PI / 2, 1, 0, 0);
-      this.propreler.display();
+      this.propeller.display();
       this.scene.popMatrix();
 
       this.scene.pushMatrix();
@@ -443,7 +473,7 @@ export class MyHeli extends CGFobject {
       this.scene.scale(1, 1, 0.05);
       this.scene.translate(0, -0.5 - this.bucketHeight, 0);
       this.scene.rotate(-Math.PI / 2, 1, 0, 0);
-      this.propreler.display();
+      this.propeller.display();
       this.scene.popMatrix();
 
       this.scene.pushMatrix();
@@ -489,7 +519,7 @@ export class MyHeli extends CGFobject {
     this.scene.translate(0, 1.1, 0);
     this.scene.rotate(-Math.PI / 2, 1, 0, 0);
     this.proprelerMaterial.apply();
-    this.propreler.display();
+    this.propeller.display();
     this.scene.popMatrix();
 
     this.scene.pushMatrix();
@@ -497,7 +527,7 @@ export class MyHeli extends CGFobject {
     this.scene.scale(3, 1, 0.3);
     this.scene.translate(0, 1.1, 0);
     this.scene.rotate(-Math.PI / 2, 1, 0, 0);
-    this.propreler.display();
+    this.propeller.display();
     this.scene.popMatrix();
 
     this.scene.popMatrix();
@@ -532,13 +562,13 @@ export class MyHeli extends CGFobject {
     this.scene.pushMatrix();
     this.scene.rotate(this.proprelerAng + Math.PI / 2, 0, 0, 1);
     this.scene.scale(0.5, 0.1, 1);
-    this.propreler.display();
+    this.propeller.display();
     this.scene.popMatrix();
 
     this.scene.pushMatrix();
     this.scene.rotate(this.proprelerAng, 0, 0, 1);
     this.scene.scale(0.5, 0.1, 1);
-    this.propreler.display();
+    this.propeller.display();
     this.scene.popMatrix();
 
     this.scene.popMatrix();
@@ -589,7 +619,7 @@ export class MyHeli extends CGFobject {
 
     this.scene.rotate(-Math.PI / 2, 1, 0, 0);
     this.bodyMaterial.apply();
-    this.propreler.display();
+    this.propeller.display();
     this.scene.popMatrix();
 
     this.scene.pushMatrix();
@@ -599,18 +629,9 @@ export class MyHeli extends CGFobject {
     this.scene.scale(2, 0.1, 0.2);
 
     this.scene.rotate(-Math.PI / 2, 1, 0, 0);
-    this.propreler.display();
+    this.propeller.display();
     this.scene.popMatrix();
-    /*
-        this.scene.pushMatrix();
-            this.scene.translate(-1.30, 0.5, -0.5);
-            this.scene.scale(0.6, 0.1, 1);
-            this.scene.rotate(-Math.atan2(0.1, 1), 0, 0, 1);
-            this.scene.rotate(Math.PI/2,0,1,0);
-            this.heliWindow.display()
-        
-        this.scene.popMatrix();
-        */
+
     this.scene.popMatrix();
   }
 }
