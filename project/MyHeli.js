@@ -90,9 +90,10 @@ export class MyHeli extends CGFobject {
     this.waterMaterial.setEmission(0.8, 0.8, 0.8, 1);
 
     this.sidePanelMaterial = new CGFappearance(this.scene);
-    this.sidePanelMaterial.loadTexture("textures/bombeiros.png");
+    this.sidePanelMaterial.loadTexture("textures/sidePanel.png");
     this.sidePanelMaterial.setTextureWrap("REPEAT", "REPEAT");
-    this.sidePanelMaterial.setAmbient(0.5, 0.5, 0.5, 1);
+    this.sidePanelMaterial.setAmbient(1, 1, 1, 1);
+    this.sidePanelMaterial.setDiffuse(1, 1, 1, 1);
   }
 
   updatePosition(t) {
@@ -408,7 +409,7 @@ export class MyHeli extends CGFobject {
     // Body display
     this.scene.pushMatrix();
     this.scene.scale(2, 1, 1);
-    this.bodyMaterial.apply();
+    this.cabinMaterial.apply();
     this.body.display();
     this.scene.popMatrix();
 
@@ -427,7 +428,6 @@ export class MyHeli extends CGFobject {
     
     this.scene.rotate(Math.PI, 0, 1, 0);
     this.scene.translate(0, 0, -0.505);
-    this.scene.rotate(Math.PI, 0, 1, 0);
     this.scene.scale(2, 1, 1);
     
     
