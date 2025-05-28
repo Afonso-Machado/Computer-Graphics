@@ -1,4 +1,4 @@
-import {CGFobject, CGFappearance} from '../lib/CGF.js';
+import { CGFobject, CGFappearance } from "../lib/CGF.js";
 
 /**
  * MySign
@@ -6,57 +6,48 @@ import {CGFobject, CGFappearance} from '../lib/CGF.js';
  * @param scene - Reference to MyScene object
  */
 export class MySign extends CGFobject {
-    constructor(scene) {
-        super(scene);
-               
-        this.initTexture();
-        this.initBuffers();
-    }
+  constructor(scene) {
+    super(scene);
 
-    initTexture() {
-        this.scene.signMaterial = new CGFappearance(this.scene);
-        this.scene.signMaterial.loadTexture("textures/Bombeiros.png");
-        this.scene.signMaterial.setTextureWrap('REPEAT', 'REPEAT');
-    }
+    this.initTexture();
+    this.initBuffers();
+  }
 
-    initBuffers() {
-        this.vertices = [
-            -0.5, 0.5, 0,	//0
-            0.5, 0.5, 0,	//1
-            0.5, -0.5, 0,	//2
-            -0.5, -0.5, 0	//3
-        ];
+  initTexture() {
+    this.scene.signMaterial = new CGFappearance(this.scene);
+    this.scene.signMaterial.loadTexture("textures/Bombeiros.png");
+    this.scene.signMaterial.setTextureWrap("REPEAT", "REPEAT");
+  }
 
-        this.normals = [
-            0,0,1,
-            0,0,1,
-            0,0,1,
-            0,0,1
-        ];
+  initBuffers() {
+    this.vertices = [
+      -0.5,
+      0.5,
+      0, //0
+      0.5,
+      0.5,
+      0, //1
+      0.5,
+      -0.5,
+      0, //2
+      -0.5,
+      -0.5,
+      0, //3
+    ];
 
-        
-        this.indices = [
-            0, 2, 1, 
-            0, 3, 2 
-        ];
+    this.normals = [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1];
 
-        this.texCoords = [
-            0, 0,
-            1, 0,
-            1, 1,
-            0, 1
-        ];
-        
-        this.primitiveType = this.scene.gl.TRIANGLES; 
+    this.indices = [0, 2, 1, 0, 3, 2];
 
-        this.initGLBuffers();
-        
-    }
+    this.texCoords = [0, 0, 1, 0, 1, 1, 0, 1];
 
-    display(){
-        this.scene.signMaterial.apply();
-        super.display();
-    }
-    
+    this.primitiveType = this.scene.gl.TRIANGLES;
+
+    this.initGLBuffers();
+  }
+
+  display() {
+    this.scene.signMaterial.apply();
+    super.display();
+  }
 }
-

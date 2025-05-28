@@ -1,5 +1,5 @@
-import {CGFobject, CGFappearance} from '../lib/CGF.js';
-import {MyQuad} from "./MyQuad.js";
+import { CGFobject, CGFappearance } from "../lib/CGF.js";
+import { MyQuad } from "./MyQuad.js";
 
 /**
  * MyBurnedPatch
@@ -7,24 +7,25 @@ import {MyQuad} from "./MyQuad.js";
  * @param scene - Reference to MyBurnedPatch object
  */
 export class MyBurnedPatch extends CGFobject {
-    constructor(scene) {
-        super(scene);
-        this.burnedPatch = new MyQuad(this.scene);
-        this.initTexture();
-    }
+  constructor(scene) {
+    super(scene);
+    this.burnedPatch = new MyQuad(this.scene);
+    this.initTexture();
+  }
 
-    initTexture() {
-        this.scene.burnedMaterial = new CGFappearance(this.scene);
-        this.scene.burnedMaterial.setAmbient(0.8, 0.8, 0.8, 1.0);
-        this.scene.burnedMaterial.loadTexture("textures/burned.jpg");
-        this.scene.burnedMaterial.setTextureWrap('REPEAT', 'REPEAT');
-    }
+  initTexture() {
+    this.scene.burnedMaterial = new CGFappearance(this.scene);
+    this.scene.burnedMaterial.setAmbient(0.8, 0.8, 0.8, 1.0);
+    this.scene.burnedMaterial.loadTexture("textures/burned.jpg");
+    this.scene.burnedMaterial.setTextureWrap("REPEAT", "REPEAT");
+  }
 
-    display(){
-       
-        this.scene.burnedMaterial.apply();
-        this.burnedPatch.display();
-         
-    }
+  display() {
+    this.scene.burnedMaterial.apply();
+
+    this.scene.pushMatrix();
+    this.scene.rotate(-Math.PI / 2, 1, 0, 0);
+    this.burnedPatch.display();
+    this.scene.popMatrix();
+  }
 }
-
