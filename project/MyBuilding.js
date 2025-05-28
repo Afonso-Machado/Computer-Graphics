@@ -1,8 +1,6 @@
 import { CGFobject, CGFappearance } from "../lib/CGF.js";
 import { MyUnitCube } from "./MyUnitCube.js";
 import { MyWindow } from "./MyWindow.js";
-import { MySign } from "./MySign.js";
-import { MyDoor } from "./MyDoor.js";
 import { MyQuad } from "./MyQuad.js";
 import { MyCylinder } from "./MyCylinder.js";
 
@@ -26,8 +24,8 @@ export class MyBuilding extends CGFobject {
 
     this.unitCube = new MyUnitCube(scene);
     this.window = new MyWindow(scene, windowText);
-    this.sign = new MySign(scene);
-    this.door = new MyDoor(scene);
+    this.sign = new MyQuad(scene);
+    this.door = new MyQuad(scene);
     this.quad = new MyQuad(scene);
     this.signalBeacon = new MyCylinder(scene, 10, 3);
 
@@ -51,9 +49,16 @@ export class MyBuilding extends CGFobject {
     );
 
     this.heliportMaterial = new CGFappearance(this.scene);
-    this.heliportMaterial.setEmission(1, 1, 1, 1);
-    this.heliportMaterial.loadTexture("textures/Heliport.png");
+    this.heliportMaterial.loadTexture("textures/heliport.png");
     this.heliportMaterial.setTextureWrap("REPEAT", "REPEAT");
+
+    this.doorMaterial = new CGFappearance(this.scene);
+    this.doorMaterial.loadTexture("textures/door.jpg");
+    this.doorMaterial.setTextureWrap("REPEAT", "REPEAT");
+
+    this.signMaterial = new CGFappearance(this.scene);
+    this.signMaterial.loadTexture("textures/bombeiros.png");
+    this.signMaterial.setTextureWrap("REPEAT", "REPEAT");
 
     this.signalBeaconMaterial = new CGFappearance(this.scene);
   }
@@ -90,7 +95,7 @@ export class MyBuilding extends CGFobject {
 
     this.scene.translate(0, this.nFloors * this.floor_height + 0.1, 0);
     this.scene.rotate(-90 * (Math.PI / 180), 1, 0, 0);
-    this.scene.scale(main_building_width, main_building_width, 0);
+    this.scene.scale(main_building_width, main_building_width, 1);
 
     if (this.scene.up) {
       this.heliportMaterial.apply();
@@ -197,7 +202,7 @@ export class MyBuilding extends CGFobject {
           this.floor_height * i + this.floor_height / 2,
           main_building_width / 2 + 0.1
         );
-        this.scene.scale(window_size, window_size, 0);
+        this.scene.scale(window_size, window_size, 1);
         this.window.display();
 
         this.scene.popMatrix();
@@ -213,6 +218,7 @@ export class MyBuilding extends CGFobject {
       main_building_width / 2 + 0.1
     );
     this.scene.scale(main_building_width * 0.4, this.floor_height * 0.2, 1);
+    this.signMaterial.apply();
     this.sign.display();
 
     this.scene.popMatrix();
@@ -226,6 +232,7 @@ export class MyBuilding extends CGFobject {
       main_building_width / 2 + 0.1
     );
     this.scene.scale(main_building_width * 0.3, this.floor_height * 0.7, 1);
+    this.doorMaterial.apply();
     this.door.display();
 
     this.scene.popMatrix();
@@ -267,7 +274,7 @@ export class MyBuilding extends CGFobject {
             main_building_width * ((1 - depth_proportion) / 2) +
             0.1
         );
-        this.scene.scale(window_size, window_size, 0);
+        this.scene.scale(window_size, window_size, 1);
         this.window.display();
 
         this.scene.popMatrix();
@@ -310,7 +317,7 @@ export class MyBuilding extends CGFobject {
             main_building_width * ((1 - depth_proportion) / 2) +
             0.1
         );
-        this.scene.scale(window_size, window_size, 0);
+        this.scene.scale(window_size, window_size, 1);
         this.window.display();
 
         this.scene.popMatrix();
