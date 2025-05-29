@@ -3,7 +3,7 @@ import {
   CGFcamera,
   CGFaxis,
   CGFtexture,
-  CGFshader, CGFappearance
+  CGFshader
 } from "../lib/CGF.js";
 import { MyPlane } from "./MyPlane.js";
 import { MyPanorama } from "./MyPanorama.js";
@@ -15,7 +15,6 @@ import { MyLake } from "./MyLake.js";
 import { MyDirt } from "./MyDirt.js";
 import { MySmoke } from "./MySmoke.js";
 import { MyBurnedPatch } from "./MyBurnedPatch.js";
-import { MyQuad } from "./MyQuad.js";
 
 /**
  * MyScene
@@ -456,28 +455,6 @@ export class MyScene extends CGFscene {
     this.translate(this.firePos[0] + 7.5, 0, this.firePos[2] + 7.5);
     this.smoke.display();
 
-    this.popMatrix();
-
-    // Exemplo do problema com texturas
-    this.pushMatrix();
-      
-      this.object = new MyQuad(this);
-      this.translate(0, 15, 0);
-      this.scale(5, 5, 5);
-      
-      this.waterMaterial = new CGFappearance(this);
-      this.waterMaterial.setTexture(this.waterTexture);
-      this.waterMaterial.setTextureWrap("REPEAT", "REPEAT");
-      
-      // Set emission resolve
-      //this.waterMaterial.setEmission(0.8, 0.8, 0.8, 1);
-      
-      this.waterMaterial.apply();
-    
-      // Rotate muda comportamento da textura
-      this.rotate(Math.PI, 1, 0, 0);
-
-      this.object.display();
     this.popMatrix();
   }
 }

@@ -19,6 +19,8 @@ export class MyLake extends CGFobject {
     this.waterMaterial = new CGFappearance(this.scene);
     this.waterMaterial.setTexture(this.scene.waterTexture);
     this.waterMaterial.setTextureWrap("REPEAT", "REPEAT");
+    this.waterMaterial.setAmbient(0.4, 0.4, 0.4, 1);
+    this.waterMaterial.setDiffuse(0.4, 0.4, 0.4, 1);
   }
 
   initBuffers() {
@@ -118,7 +120,7 @@ export class MyLake extends CGFobject {
     this.waterMaterial.apply();
 
     this.scene.pushMatrix();
-    this.scene.rotate(-Math.PI / 2, 1, 0, 0);
+    this.scene.rotate(Math.PI / 2, 1, 0, 0);
 
     super.display();
     this.scene.popMatrix();

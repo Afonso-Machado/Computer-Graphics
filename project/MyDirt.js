@@ -19,7 +19,8 @@ export class MyDirt extends CGFobject {
     this.scene.dirtMaterial = new CGFappearance(this.scene);
     this.scene.dirtMaterial.loadTexture("textures/dirt.jpg");
     this.scene.dirtMaterial.setTextureWrap("REPEAT", "REPEAT");
-    this.scene.dirtMaterial.setEmission(0.8, 0.8, 0.8, 1);
+    this.scene.dirtMaterial.setAmbient(0.3, 0.3, 0.3, 1);
+    this.scene.dirtMaterial.setDiffuse(1, 1, 1, 1);
   }
 
   initBuffers() {
@@ -119,7 +120,7 @@ export class MyDirt extends CGFobject {
     this.scene.dirtMaterial.apply();
 
     this.scene.pushMatrix();
-    this.scene.rotate(-Math.PI / 2, 1, 0, 0);
+    this.scene.rotate(Math.PI / 2, 1, 0, 0);
     super.display();
     this.scene.popMatrix();
   }
