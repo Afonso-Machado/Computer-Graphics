@@ -9,6 +9,7 @@ import { MyQuad } from "./MyQuad.js";
 import { MyBucket } from "./MyBucket.js";
 import { MyLake } from "./MyLake.js";
 import { MyWaterDropelet } from "./MyWaterDropelet.js";
+import { MyCabinWindow } from "./MyCabinWindow.js";
 
 /**
  * MyHeli - Class representing a helicopter with animated parts
@@ -59,6 +60,7 @@ export class MyHeli extends CGFobject {
     this.bucket = new MyBucket(this.scene, 8, 1);
     this.water = new MyLake(this.scene, 8);
     this.sidePanel = new MyQuad(this.scene);
+    this.cabinWindow = new MyCabinWindow(this.scene);
 
     // Water droplets management
     this.waterDroplets = [];
@@ -94,6 +96,10 @@ export class MyHeli extends CGFobject {
     this.sidePanelMaterial.setTextureWrap("REPEAT", "REPEAT");
     this.sidePanelMaterial.setAmbient(1, 1, 1, 1);
     this.sidePanelMaterial.setDiffuse(1, 1, 1, 1);
+
+    this.cabinWindowMaterial = new CGFappearance(this.scene);
+    this.cabinWindowMaterial.setAmbient(0, 0.714, 0.965, 1);
+    this.cabinWindowMaterial.setDiffuse(0, 0.714, 0.965, 1);
   }
 
   updatePosition(t) {
@@ -443,10 +449,20 @@ export class MyHeli extends CGFobject {
 
     this.scene.popMatrix();
 
+    // Cabin Window display
+    this.scene.pushMatrix();
+    this.scene.translate(-1, -0.5, -0.505);
+    this.scene.scale(1.01, 1, 1.01);
+    this.cabinWindowMaterial.apply();
+    this.cabinWindow.display();
+    this.scene.popMatrix();
+
+
     this.scene.pushMatrix();
     this.scene.translate(1, 0, 0);
     this.scene.rotate(-Math.PI / 2, 0, 0, 1);
     this.scene.scale(0.5, 2, 0.5);
+    this.cabinMaterial.apply();
     this.cauda.display();
     this.scene.popMatrix();
 
