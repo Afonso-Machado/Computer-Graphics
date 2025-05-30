@@ -15,9 +15,10 @@ export class MyBurnedPatch extends CGFobject {
 
   initTexture() {
     this.scene.burnedMaterial = new CGFappearance(this.scene);
-    this.scene.burnedMaterial.setAmbient(0.8, 0.8, 0.8, 1.0);
     this.scene.burnedMaterial.loadTexture("textures/burned.jpg");
     this.scene.burnedMaterial.setTextureWrap("REPEAT", "REPEAT");
+    this.scene.burnedMaterial.setAmbient(0.4, 0.4, 0.4, 1.0);
+    this.scene.burnedMaterial.setDiffuse(1.0, 1.0, 1.0, 1.0);
   }
 
   display() {

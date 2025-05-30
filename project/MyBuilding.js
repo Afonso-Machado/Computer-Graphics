@@ -51,14 +51,20 @@ export class MyBuilding extends CGFobject {
     this.heliportMaterial = new CGFappearance(this.scene);
     this.heliportMaterial.loadTexture("textures/heliport.png");
     this.heliportMaterial.setTextureWrap("REPEAT", "REPEAT");
+    this.heliportMaterial.setAmbient(0.4, 0.4, 0.4, 1);
+    this.heliportMaterial.setDiffuse(1, 1, 1, 1);
 
     this.doorMaterial = new CGFappearance(this.scene);
     this.doorMaterial.loadTexture("textures/door.jpg");
     this.doorMaterial.setTextureWrap("REPEAT", "REPEAT");
+    this.doorMaterial.setAmbient(0.4, 0.4, 0.4, 1);
+    this.doorMaterial.setDiffuse(1, 1, 1, 1);
 
     this.signMaterial = new CGFappearance(this.scene);
     this.signMaterial.loadTexture("textures/bombeiros.png");
     this.signMaterial.setTextureWrap("REPEAT", "REPEAT");
+    this.signMaterial.setAmbient(0.4, 0.4, 0.4, 1);
+    this.signMaterial.setDiffuse(1, 1, 1, 1);
 
     this.signalBeaconMaterial = new CGFappearance(this.scene);
   }

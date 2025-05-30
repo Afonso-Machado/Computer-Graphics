@@ -75,11 +75,11 @@ export class MyHeli extends CGFobject {
   // Initialization Methods
   initTexture() {
     this.bodyMaterial = new CGFappearance(this.scene);
-    this.bodyMaterial.setAmbient(1, 1, 1, 1);
+    this.bodyMaterial.setAmbient(0.4, 0.4, 0.4, 1);
     this.bodyMaterial.setDiffuse(1, 1, 1, 1);
 
     this.cabinMaterial = new CGFappearance(this.scene);
-    this.cabinMaterial.setAmbient(0.8, 0.1, 0.1, 1);
+    this.cabinMaterial.setAmbient(0.4, 0.1, 0.1, 1);
     this.cabinMaterial.setDiffuse(0.8, 0.1, 0.1, 1);
 
     this.proprelerMaterial = new CGFappearance(this.scene);
@@ -89,16 +89,18 @@ export class MyHeli extends CGFobject {
     this.waterMaterial = new CGFappearance(this.scene);
     this.waterMaterial.setTexture(this.scene.waterTexture);
     this.waterMaterial.setTextureWrap("REPEAT", "REPEAT");
-    this.waterMaterial.setEmission(0.8, 0.8, 0.8, 1);
+    this.waterMaterial.setAmbient(0.4, 0.4, 0.4, 1);
+    this.waterMaterial.setDiffuse(1, 1, 1, 1);
+    this.waterMaterial.setSpecular(1, 1, 1, 1);
 
     this.sidePanelMaterial = new CGFappearance(this.scene);
     this.sidePanelMaterial.loadTexture("textures/sidePanel.png");
     this.sidePanelMaterial.setTextureWrap("REPEAT", "REPEAT");
-    this.sidePanelMaterial.setAmbient(1, 1, 1, 1);
+    this.sidePanelMaterial.setAmbient(0.4, 0.4, 0.4, 1);
     this.sidePanelMaterial.setDiffuse(1, 1, 1, 1);
 
     this.cabinWindowMaterial = new CGFappearance(this.scene);
-    this.cabinWindowMaterial.setAmbient(0, 0.714, 0.965, 1);
+    this.cabinWindowMaterial.setAmbient(0, 0.357, 0.483, 1);
     this.cabinWindowMaterial.setDiffuse(0, 0.714, 0.965, 1);
   }
 

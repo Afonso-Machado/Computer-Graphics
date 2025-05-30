@@ -16,7 +16,8 @@ export class MySmoke extends CGFobject {
 
     // Material for smoke particles
     this.smokeMaterial = new CGFappearance(scene);
-    this.smokeMaterial.setAmbient(0.8, 0.8, 0.8, 1.0);
+    this.smokeMaterial.setAmbient(0.4, 0.4, 0.4, 1.0);
+    this.smokeMaterial.setDiffuse(1, 1, 1, 1.0);
     this.smokeMaterial.setTexture(this.smokeTexture);
     this.smokeMaterial.setTextureWrap("REPEAT", "REPEAT");
     this.MyQuad = new MyQuad(scene);

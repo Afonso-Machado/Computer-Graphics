@@ -20,19 +20,17 @@ export class MyLake extends CGFobject {
     this.waterMaterial.setTexture(this.scene.waterTexture);
     this.waterMaterial.setTextureWrap("REPEAT", "REPEAT");
     this.waterMaterial.setAmbient(0.4, 0.4, 0.4, 1);
-    this.waterMaterial.setDiffuse(0.4, 0.4, 0.4, 1);
+    this.waterMaterial.setDiffuse(1, 1, 1, 1);
   }
 
   initBuffers() {
-    this.vertices = [];
+    this.vertices = [0, 0, 0]; // Center vertex
     this.indices = [];
-    this.normals = [];
-    this.texCoords = [];
+    this.normals = [0, 1, 0]; // Normal for the center vertex
+    this.texCoords = [0.5, 0.5]; // Texture coordinate for the center vertex
 
     var ang = 0;
     var alphaAng = (2 * Math.PI) / this.slices;
-
-    // Side faces
 
     for (var i = 0; i < this.slices; i++) {
       var firstsen = Math.sin(ang);
@@ -40,73 +38,21 @@ export class MyLake extends CGFobject {
       var firstcos = Math.cos(ang);
       var secondcos = Math.cos(ang + alphaAng);
 
-      this.vertices.push(firstcos, firstsen, 0); //front face
-      this.vertices.push(secondcos, secondsen, 0); //front face
-      this.vertices.push(firstcos, firstsen, 0);
-      this.vertices.push(secondcos, secondsen, 0);
+      this.vertices.push(firstcos, 0, firstsen);
+      this.vertices.push(secondcos, 0, secondsen);
 
-      var normal = [
-        Math.cos(ang + alphaAng / 2),
-        Math.sin(ang + alphaAng / 2),
-        0,
-      ];
-
-      this.normals.push(...normal);
-      this.normals.push(...normal);
-      this.normals.push(...normal);
-      this.normals.push(...normal);
+      this.normals.push(0, 1, 0);
+      this.normals.push(0, 1, 0);
 
       const texS1 = i / this.slices;
       const texS2 = (i + 1) / this.slices;
 
-      this.texCoords.push(texS1, 0); // bottom left
-      this.texCoords.push(texS2, 0); // bottom right
-      this.texCoords.push(texS1, 1); // top left
-      this.texCoords.push(texS2, 1); // top right
+      this.texCoords.push(firstcos + 0.5, firstsen + 0.5);
+      this.texCoords.push(secondcos + 0.5, secondsen + 0.5);
 
-      this.indices.push(4 * i, 4 * i + 1, 4 * i + 2);
-      this.indices.push(4 * i + 2, 4 * i + 1, 4 * i + 3);
-
-      this.indices.push(4 * i + 2, 4 * i + 1, 4 * i);
-      this.indices.push(4 * i + 3, 4 * i + 1, 4 * i + 2);
+      this.indices.push(0, (i+1)*2, i*2 + 1);
 
       ang += alphaAng;
-    }
-
-    // Store the total number of vertices for the side faces
-    const sideVerticesCount = this.vertices.length / 3;
-
-    // Bottom face (at z=0)
-    this.vertices.push(0, 0, 0); // Center point of bottom face
-    this.normals.push(0, 0, -1); // Normal pointing down
-    this.texCoords.push(0.5, 0.5);
-
-    ang = 0;
-    // Vertices around bottom perimeter
-    for (var i = 0; i < this.slices; i++) {
-      this.vertices.push(Math.cos(ang), Math.sin(ang), 0);
-      this.normals.push(0, 0, -1);
-
-      const texS = 0.5 + 0.5 * Math.cos(ang);
-      const texT = 0.5 + 0.5 * Math.sin(ang);
-      this.texCoords.push(texS, texT);
-
-      ang += alphaAng;
-    }
-
-    // Bottom face indices - clockwise winding when looking from below
-    for (var i = 0; i < this.slices; i++) {
-      this.indices.push(
-        sideVerticesCount, // Center point
-        sideVerticesCount + 1 + ((i + 1) % this.slices),
-        sideVerticesCount + 1 + i
-      );
-
-      this.indices.push(
-        sideVerticesCount + 1 + i, // Center point
-        sideVerticesCount + 1 + ((i + 1) % this.slices),
-        sideVerticesCount
-      );
     }
 
     //The defined indices (and corresponding vertices)
@@ -119,10 +65,6 @@ export class MyLake extends CGFobject {
   display() {
     this.waterMaterial.apply();
 
-    this.scene.pushMatrix();
-    this.scene.rotate(Math.PI / 2, 1, 0, 0);
-
     super.display();
-    this.scene.popMatrix();
   }
 }

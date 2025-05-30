@@ -19,6 +19,8 @@ export class MyWindow extends CGFobject {
     this.scene.windowMaterial = new CGFappearance(this.scene);
     this.scene.windowMaterial.loadTexture(this.windowText);
     this.scene.windowMaterial.setTextureWrap("REPEAT", "REPEAT");
+    this.scene.windowMaterial.setAmbient(0.4, 0.4, 0.4, 1);
+    this.scene.windowMaterial.setDiffuse(1, 1, 1, 1);
   }
 
   initBuffers() {

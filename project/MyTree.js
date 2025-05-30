@@ -47,6 +47,8 @@ export class MyTree extends CGFobject {
     this.coneMaterial = new CGFappearance(this.scene);
     this.coneMaterial.setTexture(this.scene.woodTexture);
     this.coneMaterial.setTextureWrap("REPEAT", "REPEAT");
+    this.coneMaterial.setAmbient(0.4, 0.4, 0.4, 1);
+    this.scene.windowMaterial.setDiffuse(1, 1, 1, 1);
 
     this.copaMaterial = new CGFappearance(this.scene);
     this.copaMaterial.setAmbient(
