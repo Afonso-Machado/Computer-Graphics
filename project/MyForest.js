@@ -25,9 +25,9 @@ export class MyForest extends CGFobject {
       for (let j = 0; j < this.n_colunas; j++) {
         // Calculating offset
         const offset_x =
-          (Math.random() - 0.5) * 2 * (this.width / this.n_linhas / 4);
+          (Math.random() - 0.5) * 2 * (this.width / this.n_colunas / 4);
         const offset_z =
-          (Math.random() - 0.5) * 2 * (this.height / this.n_colunas / 4);
+          (Math.random() - 0.5) * 2 * (this.height / this.n_linhas / 4);
         this.offsets.push([offset_x, offset_z]);
 
         // Randomizing tree parameters
@@ -38,9 +38,9 @@ export class MyForest extends CGFobject {
         const color = [0.2, 0.24 + Math.random() * (0.5 - 0.24), 0.16];
 
         // Calculate and store position
-        const x_pos = i * (this.width / this.n_linhas) + offset_x;
-        const z_pos = j * (this.height / this.n_colunas) + offset_z;
-        const position = { x: x_pos + 30, z: z_pos + 30 };
+        const x_pos = j * (this.width / this.n_colunas) + + offset_x;
+        const z_pos = i * (this.height / this.n_linhas) + offset_z;        
+        const position = { x: x_pos + 30, z: z_pos + 30};
         this.treePositions.push(position);
 
         // Storing created tree
@@ -62,16 +62,15 @@ export class MyForest extends CGFobject {
     for (let i = 0; i < this.n_linhas; i++) {
       for (let j = 0; j < this.n_colunas; j++) {
         this.scene.pushMatrix();
-        const offset = this.offsets[j * this.n_linhas + i];
+        const offset = this.offsets[i * this.n_colunas + j];
 
         this.scene.translate(
-          i * (this.width / this.n_linhas) + offset[0],
+          j * (this.width / this.n_colunas) + offset[0],
           0,
-          j * (this.height / this.n_colunas) + offset[1]
+          i * (this.height / this.n_linhas) + offset[1]
         );
-        const index = j * this.n_linhas + i;
-        const position = this.treePositions[index];
-        this.trees[j * this.n_linhas + i].display();
+
+        this.trees[i * this.n_colunas + j].display();
         this.scene.popMatrix();
       }
     }

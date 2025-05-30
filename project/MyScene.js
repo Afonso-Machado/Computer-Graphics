@@ -96,7 +96,7 @@ export class MyScene extends CGFscene {
       "textures/window.jpg", // Window Texture
       [0.8, 0, 0, 0] // Building Color (RGBA)
     );
-    this.forest = new MyForest(this, 2, 5);
+    this.forest = new MyForest(this, 5, 2);
 
     // Fire Related
     this.fire = new MyFire(this, 15);
