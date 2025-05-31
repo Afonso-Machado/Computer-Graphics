@@ -10,6 +10,6 @@ void main() {
 	
 	vec4 color = texture2D(uSampler2, vTextureCoord);
 
-	gl_FragColor = color;
+	gl_FragColor = color * vec4(0.4, 0.4, 0.4, 1);
 	
 }

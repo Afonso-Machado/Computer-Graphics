@@ -15,5 +15,5 @@ void main() {
     vec4 texture1Color = texture2D(uSampler, vTextureCoord);
     vec4 texture2Color = texture2D(uSampler2, vTextureCoord);
     
-    gl_FragColor = mix(texture1Color, texture2Color, mixFactor);
+    gl_FragColor = mix(texture1Color, texture2Color, mixFactor) * vec4(0.4, 0.4, 0.4, 1);
 }
