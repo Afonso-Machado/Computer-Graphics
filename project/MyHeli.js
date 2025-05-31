@@ -45,7 +45,7 @@ export class MyHeli extends CGFobject {
     // Flight Related
     this.state = "INITIAL";
     this.cruiseAltitude = 40 + this.pos_y;
-    this.returnSpeed = 10;
+    this.returnSpeed = 15;
     this.proprelerAng = 0;
     this.proprelerOn = false;
 
@@ -314,7 +314,7 @@ export class MyHeli extends CGFobject {
   }
 
   takeOff() {
-    this.velocity[1] = 30;
+    this.velocity[1] = 15;
     this.state = "TAKING_OFF";
 
     this.proprelerOn = true;
@@ -322,7 +322,7 @@ export class MyHeli extends CGFobject {
 
   landing() {
     this.bucketOn = false;
-    this.velocity[1] = -5;
+    this.velocity[1] = -15;
     this.state = "LANDING";
   }
 
@@ -334,7 +334,7 @@ export class MyHeli extends CGFobject {
 
   fillWater() {
     this.state = "FILLING_WATER";
-    this.velocity[1] = -30;
+    this.velocity[1] = -15;
   }
   updateWaterDroplets(deltaTime) {
     this.waterDroplets = this.waterDroplets.filter((droplet) =>
@@ -453,7 +453,7 @@ export class MyHeli extends CGFobject {
 
     // Cabin Window display
     this.scene.pushMatrix();
-    this.scene.translate(-1, -0.5, -0.505);
+    this.scene.translate(-1.01, -0.5, -0.505);
     this.scene.scale(1.01, 1, 1.01);
     this.cabinWindowMaterial.apply();
     this.cabinWindow.display();
