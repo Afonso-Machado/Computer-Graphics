@@ -425,7 +425,7 @@ export class MyHeli extends CGFobject {
     this.scene.pushMatrix();
     this.sidePanelMaterial.apply();
     
-    this.scene.translate(0, 0, -0.505);
+    this.scene.translate(0, 0, -0.51);
     this.scene.rotate(Math.PI, 0, 1, 0);
     this.scene.scale(2, 1, 1);
     this.sidePanel.display();
@@ -435,7 +435,7 @@ export class MyHeli extends CGFobject {
     this.scene.pushMatrix();
     
     this.scene.rotate(Math.PI, 0, 1, 0);
-    this.scene.translate(0, 0, -0.505);
+    this.scene.translate(0, 0, -0.51);
     this.scene.scale(2, 1, 1);
     
     

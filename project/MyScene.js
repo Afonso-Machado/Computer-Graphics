@@ -367,7 +367,7 @@ export class MyScene extends CGFscene {
     this.setDefaultAppearance();
 
     // Draw axis
-    this.axis.display();
+    // this.axis.display();
 
     // Draw Skysphere
     this.plane.display();
