@@ -26,4 +26,4 @@
 ![Screenshot 8](screenshots/project-t01g01-8.png)
 
 ### Additional Development
-![Screenshot 9](screenshots/project-t01g01-8.png)
+![Screenshot 9](screenshots/project-t01g01-9.png)
