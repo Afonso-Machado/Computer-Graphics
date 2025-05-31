@@ -146,7 +146,7 @@ export class MyHeli extends CGFobject {
         // Plane not yet above helipad
         const distance = Math.hypot(dirX, dirZ);
 
-        if (distance >= 0.5) {
+        if (distance >= 1) {
           this.velocity[0] = (dirX / distance) * this.returnSpeed;
           this.velocity[2] = (-dirZ / distance) * this.returnSpeed;
           this.inclineHeli(10);
