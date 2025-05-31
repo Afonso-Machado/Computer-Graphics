@@ -201,8 +201,10 @@ export class MyScene extends CGFscene {
       keysPressed = true;
 
       // Helicopter can only take off if it is on the heliport/after refilling water bucket
-      if (this.heli.state == "INITIAL") this.building.heliInManoeuver = true;
-      this.heli.takeOff();
+      if (this.heli.state == "INITIAL") {
+        this.building.heliInManoeuver = true;
+        this.heli.takeOff();
+      }
     }
 
     if (this.gui.isKeyPressed("KeyL")) {
@@ -388,10 +390,12 @@ export class MyScene extends CGFscene {
     if (this.heli.state === "LANDING") {
       this.building.heliInManoeuver = true;
       this.down = true;
+      this.up = false;
     }
 
     if (this.heli.state === "TAKING_OFF" && this.heli.isWaterBucketEmpty) {
       this.up = true;
+      this.down = false;
     }
 
     this.building.display();
