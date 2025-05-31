@@ -22,3 +22,5 @@
 
 ### Lake and Fire
 ![Screenshot 7](screenshots/project-t01g01-7.png)
+
+![Screenshot 8](screenshots/project-t01g01-8.png)
