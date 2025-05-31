@@ -19,3 +19,6 @@
 ![Screenshot 5](screenshots/project-t01g01-5.png)
 
 ![Screenshot 6](screenshots/project-t01g01-6.png)
+
+### Lake and Fire
+![Screenshot 7](screenshots/project-t01g01-7.png)
