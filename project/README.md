@@ -26,4 +26,7 @@
 ![Screenshot 8](screenshots/project-t01g01-8.png)
 
 ### Additional Development
+
+For the additional development the group implemented the smooth mixing of textures in the heliport using shaders.
+
 ![Screenshot 9](screenshots/project-t01g01-9.png)
