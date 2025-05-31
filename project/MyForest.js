@@ -10,8 +10,8 @@ export class MyForest extends CGFobject {
   constructor(scene, n_linhas, n_colunas) {
     super(scene);
 
-    this.width = 50;
-    this.height = 70;
+    this.width = 90;
+    this.height = 90;
 
     this.n_linhas = n_linhas;
     this.n_colunas = n_colunas;
