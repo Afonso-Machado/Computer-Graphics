@@ -85,7 +85,7 @@ export class MyPlane extends CGFobject {
     // Apply transformations
     this.scene.pushMatrix();
 
-    this.scene.scale(500, 1, 500);
+    this.scene.scale(800, 1, 800);
     this.scene.rotate(-Math.PI / 2, 1, 0, 0);
 
     super.display();

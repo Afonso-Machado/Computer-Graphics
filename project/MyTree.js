@@ -129,7 +129,7 @@ export class MyTree extends CGFobject {
   }
 
   isTreeBurned(x, z) {
-    const radius = 25;
+    const radius = 15;
     if (
       x > this.scene.firePos[0] + 15/2 - radius &&
       x < this.scene.firePos[0] + 15/2 + radius &&
