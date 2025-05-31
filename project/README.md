@@ -4,4 +4,10 @@
 
 ## Project Notes
 
+### Panorama
 ![Screenshot 1](screenshots/project-t01g01-1.png)
+
+![Screenshot 2](screenshots/project-t01g01-2.png)
+
+### Building
+![Screenshot 3](screenshots/project-t01g01-3.png)
